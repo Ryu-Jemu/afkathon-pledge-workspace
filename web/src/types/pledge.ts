@@ -30,6 +30,7 @@ export interface PledgeItem {
   region: string;
   category: string;
   raw_category: string;
+  detail_text?: string;
   department: string;
   status: string;
   base_date: string;
@@ -62,6 +63,15 @@ export interface CandidateStat {
   avg_sensitivity: number;
 }
 
+export interface MacroIndicatorRow {
+  source_file: string;
+  대분류?: string;
+  중분류?: string;
+  소분류?: string;
+  계?: string;
+  [key: string]: string | undefined;
+}
+
 export interface PledgeDatasetSummary {
   generated_at: string;
   source_files: string[];
@@ -70,6 +80,7 @@ export interface PledgeDatasetSummary {
   regions: string[];
   quadrant_counts: Record<QuadrantCode, number>;
   candidate_stats: CandidateStat[];
+  macro_indicators?: MacroIndicatorRow[];
 }
 
 export interface PledgeDataset {

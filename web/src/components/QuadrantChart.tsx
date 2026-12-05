@@ -5,140 +5,368 @@ import type { PledgeItem, QuadrantCode } from "@/types/pledge";
 interface QuadrantChartProps {
   pledges: PledgeItem[];
   selectedId: string | null;
+  highlightedIds?: Set<string>;
+  onSelectPledge: (pledgeId: string) => void;
 }
 
-const QUADRANT_COLORS: Record<QuadrantCode, string> = {
-  Q1: "#dc2626",
-  Q2: "#059669",
-  Q3: "#d97706",
-  Q4: "#2563eb",
+const QUADRANT_FILL: Record<QuadrantCode, string> = {
+  Q1: "var(--warning)",
+  Q2: "var(--info)",
+  Q3: "var(--light-tertiary)",
+  Q4: "var(--light-on-surface-variant)",
 };
 
-export function QuadrantChart({ pledges, selectedId }: QuadrantChartProps) {
-  const width = 560;
-  const height = 360;
-  const padLeft = 48;
-  const padRight = 20;
-  const padTop = 24;
-  const padBottom = 42;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+function hashString(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    h = (h * 31 + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
 
-  const toX = (sensScore: number) => padLeft + (sensScore / 100) * plotW;
-  const toY = (impactScore: number) => padTop + ((100 - impactScore) / 100) * plotH;
+/**
+ * Maps impact.score (X: 0..100) and sensitivity.score (Y: 0..100) into the 2x2 SVG space (600x360),
+ * reserving clean label bands at y=20..44 (top) and y=282..308 (bottom) so labels never overlap points.
+ */
+function getPointCoords(item: PledgeItem): { x: number; y: number } {
+  const imp = item.impact.score;
+  const sens = item.sensitivity.score;
+  const hash = hashString(item.pledge_id);
+  const jitterX = ((hash % 23) - 11) * 1.4;
+  const jitterY = (((hash >> 5) % 19) - 9) * 1.1;
 
-  // Threshold 60 splits "상" (>=60) vs "중·하" (<60)
-  const splitX = toX(60);
-  const splitY = toY(60);
+  let rawX =
+    imp >= 60
+      ? 312 + ((imp - 60) / 40) * 268
+      : 44 + (imp / 60) * 268;
+  rawX += jitterX;
 
+  const x =
+    imp >= 60
+      ? Math.max(324, Math.min(566, rawX))
+      : Math.max(58, Math.min(300, rawX));
+
+  let rawY =
+    sens >= 60
+      ? 164 - ((sens - 60) / 40) * 116
+      : 280 - (sens / 60) * 116;
+  rawY += jitterY;
+
+  const y =
+    sens >= 60
+      ? Math.max(56, Math.min(152, rawY))
+      : Math.max(176, Math.min(266, rawY));
+
+  return { x, y };
+}
+
+export function QuadrantChart({
+  pledges,
+  selectedId,
+  highlightedIds,
+  onSelectPledge,
+}: QuadrantChartProps) {
   const selected = pledges.find((p) => p.pledge_id === selectedId) ?? null;
 
+  const counts: Record<QuadrantCode, number> = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+  for (const p of pledges) {
+    counts[p.quadrant] += 1;
+  }
+
   return (
-    <div className="card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>
-            체감도 × 민감도 2×2 사분면 산점도
-          </h2>
-          <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#475569" }}>
-            가로축: 민감도(재정·갈등·규제 0~100) / 세로축: 체감도(생활 밀착도 0~100) · 기준선 60점
+    <article className="surface-card surface-card-stretch xl-col-7">
+      <div>
+        <header style={{ marginBottom: "14px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
+            <h2 className="headline-md">체감도 × 민감도 4칸 비교표</h2>
+            <span
+              className="label-sm tabular-nums"
+              style={{ color: "var(--light-on-surface-variant)" }}
+            >
+              표시 중: {pledges.length}건
+            </span>
+          </div>
+          <p
+            className="body-sm"
+            style={{ margin: "4px 0 0", color: "var(--light-on-surface-variant)" }}
+          >
+            오른쪽일수록 생활 변화가 바로 느껴지고, 위쪽일수록 예산·갈등 조정이 많이 필요한 공약입니다.
           </p>
+        </header>
+
+        <div className="chart-frame">
+          <svg
+            viewBox="0 0 600 360"
+            style={{ width: "100%", height: "auto", display: "block" }}
+            role="img"
+            aria-label="생활 체감도와 갈등 민감도 기준 공약 4분면 분포 차트"
+          >
+            {/* Background Quadrants */}
+            <rect
+              x="44"
+              y="18"
+              width="268"
+              height="146"
+              fill="var(--quad-q3-bg)"
+              stroke="var(--light-outline-variant)"
+              strokeWidth="1"
+            />
+            <rect
+              x="312"
+              y="18"
+              width="268"
+              height="146"
+              fill="var(--quad-q1-bg)"
+              stroke="var(--light-outline-variant)"
+              strokeWidth="1"
+            />
+            <rect
+              x="44"
+              y="164"
+              width="268"
+              height="146"
+              fill="var(--quad-q4-bg)"
+              stroke="var(--light-outline-variant)"
+              strokeWidth="1"
+            />
+            <rect
+              x="312"
+              y="164"
+              width="268"
+              height="146"
+              fill="var(--quad-q2-bg)"
+              stroke="var(--light-outline-variant)"
+              strokeWidth="1"
+            />
+
+            {/* Quadrant Labels positioned safely in header/footer bands */}
+            <text
+              x="56"
+              y="38"
+              fill="var(--quad-q3-fg)"
+              fontSize="13"
+              fontWeight="700"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              구조 쟁점형 (체감 보통 / 민감 높음) · {counts.Q3}건
+            </text>
+            <text
+              x="324"
+              y="38"
+              fill="var(--quad-q1-fg)"
+              fontSize="13"
+              fontWeight="700"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              먼저 살필 공약 (체감 높음 / 민감 높음) · {counts.Q1}건
+            </text>
+            <text
+              x="56"
+              y="296"
+              fill="var(--quad-q4-fg)"
+              fontSize="13"
+              fontWeight="700"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              기반 보완형 (체감 보통 / 민감 보통) · {counts.Q4}건
+            </text>
+            <text
+              x="324"
+              y="296"
+              fill="var(--quad-q2-fg)"
+              fontSize="13"
+              fontWeight="700"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              생활 밀착형 (체감 높음 / 민감 보통) · {counts.Q2}건
+            </text>
+
+            {/* Axis Center Lines */}
+            <line
+              x1="312"
+              y1="18"
+              x2="312"
+              y2="310"
+              stroke="var(--light-outline)"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="44"
+              y1="164"
+              x2="580"
+              y2="164"
+              stroke="var(--light-outline)"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+
+            {/* Axis Titles */}
+            <text
+              x="312"
+              y="340"
+              textAnchor="middle"
+              fill="var(--light-on-surface)"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              생활 체감도 (낮음 → 높음, 기준 60점)
+            </text>
+            <text
+              x="18"
+              y="164"
+              textAnchor="middle"
+              transform="rotate(-90 18 164)"
+              fill="var(--light-on-surface)"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="IBM Plex Sans KR, sans-serif"
+            >
+              민감도 (낮음 → 높음, 기준 60점)
+            </text>
+
+            {/* Background cloud points */}
+            {pledges
+              .filter(
+                (p) =>
+                  p.pledge_id !== selectedId &&
+                  !(highlightedIds && highlightedIds.has(p.pledge_id))
+              )
+              .map((p) => {
+                const { x, y } = getPointCoords(p);
+                return (
+                  <circle
+                    key={p.pledge_id}
+                    cx={x}
+                    cy={y}
+                    r={pledges.length > 80 ? 4.4 : 7.2}
+                    fill={QUADRANT_FILL[p.quadrant]}
+                    fillOpacity={pledges.length > 80 ? 0.45 : 0.78}
+                    stroke="#FFFFFF"
+                    strokeWidth={1}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onSelectPledge(p.pledge_id)}
+                  >
+                    <title>{`${p.pledge_id} (${p.region}): ${p.title} · ${p.quadrant_label}`}</title>
+                  </circle>
+                );
+              })}
+
+            {/* Current page items highlighted for clear comparison */}
+            {highlightedIds &&
+              pledges
+                .filter(
+                  (p) =>
+                    p.pledge_id !== selectedId && highlightedIds.has(p.pledge_id)
+                )
+                .map((p) => {
+                  const { x, y } = getPointCoords(p);
+                  return (
+                    <circle
+                      key={`page-${p.pledge_id}`}
+                      cx={x}
+                      cy={y}
+                      r={6.8}
+                      fill={QUADRANT_FILL[p.quadrant]}
+                      fillOpacity={0.95}
+                      stroke="#FFFFFF"
+                      strokeWidth={1.8}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => onSelectPledge(p.pledge_id)}
+                    >
+                      <title>{`[현재 목록] ${p.pledge_id}: ${p.title}`}</title>
+                    </circle>
+                  );
+                })}
+
+            {/* Selected Data Point Highlight */}
+            {selected && (() => {
+              const { x, y } = getPointCoords(selected);
+              const labelY = y < 86 ? y + 26 : y - 18;
+              const clampedLabelX = Math.max(120, Math.min(495, x));
+              return (
+                <g
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onSelectPledge(selected.pledge_id)}
+                >
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="15"
+                    fill="none"
+                    stroke="var(--light-primary)"
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="9"
+                    fill={QUADRANT_FILL[selected.quadrant]}
+                    stroke="#FFFFFF"
+                    strokeWidth="2.2"
+                  />
+                  <rect
+                    x={clampedLabelX - 90}
+                    y={labelY - 13}
+                    width="180"
+                    height="20"
+                    rx="10"
+                    fill="var(--light-surface-container-lowest)"
+                    stroke="var(--light-primary)"
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x={clampedLabelX}
+                    y={labelY + 1}
+                    textAnchor="middle"
+                    fill="var(--light-on-surface)"
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fontFamily="IBM Plex Sans KR, sans-serif"
+                  >
+                    {selected.pledge_id} ({selected.region})
+                  </text>
+                </g>
+              );
+            })()}
+          </svg>
         </div>
-        <span style={{ fontSize: "12px", fontWeight: 600, color: "#334155" }}>
-          표시 중: {pledges.length}건
-        </span>
       </div>
 
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="체감도와 민감도 기준 공약 사분면 산점도"
-        style={{ width: "100%", height: "auto", display: "block", background: "#ffffff", borderRadius: "10px", border: "1px solid #e2e8f0" }}
+      {/* Textual summary for screen readers & high-readability scanning */}
+      <div
+        style={{
+          marginTop: "12px",
+          padding: "8px 12px",
+          borderRadius: "var(--radius-sm)",
+          backgroundColor: "var(--light-surface-container-low)",
+          border: "var(--border-width) solid var(--light-outline-variant)",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          gap: "8px",
+        }}
       >
-        {/* Quadrant background tints */}
-        <rect x={padLeft} y={padTop} width={splitX - padLeft} height={splitY - padTop} fill="#ecfdf5" opacity={0.65} />
-        <rect x={splitX} y={padTop} width={padLeft + plotW - splitX} height={splitY - padTop} fill="#fef2f2" opacity={0.65} />
-        <rect x={padLeft} y={splitY} width={splitX - padLeft} height={padTop + plotH - splitY} fill="#eff6ff" opacity={0.55} />
-        <rect x={splitX} y={splitY} width={padLeft + plotW - splitX} height={padTop + plotH - splitY} fill="#fffbeb" opacity={0.65} />
-
-        {/* Quadrant labels */}
-        <text x={padLeft + 10} y={padTop + 18} fontSize="11" fontWeight="700" fill="#047857">Q2 생활 밀착형 (체감 상·민감 중하)</text>
-        <text x={splitX + 8} y={padTop + 18} fontSize="11" fontWeight="700" fill="#b91c1c">Q1 집중 검토형 (체감 상·민감 상)</text>
-        <text x={padLeft + 10} y={padTop + plotH - 10} fontSize="11" fontWeight="700" fill="#1d4ed8">Q4 기반 보완형 (체감 중하·민감 중하)</text>
-        <text x={splitX + 8} y={padTop + plotH - 10} fontSize="11" fontWeight="700" fill="#b45309">Q3 구조 쟁점형 (체감 중하·민감 상)</text>
-
-        {/* Threshold dashed lines */}
-        <line x1={splitX} y1={padTop} x2={splitX} y2={padTop + plotH} stroke="#64748b" strokeDasharray="4 4" strokeWidth={1.2} />
-        <line x1={padLeft} y1={splitY} x2={padLeft + plotW} y2={splitY} stroke="#64748b" strokeDasharray="4 4" strokeWidth={1.2} />
-
-        {/* Outer axes */}
-        <line x1={padLeft} y1={padTop} x2={padLeft} y2={padTop + plotH} stroke="#94a3b8" strokeWidth={1} />
-        <line x1={padLeft} y1={padTop + plotH} x2={padLeft + plotW} y2={padTop + plotH} stroke="#94a3b8" strokeWidth={1} />
-
-        {/* Axis labels */}
-        <text x={padLeft + plotW / 2} y={height - 10} textAnchor="middle" fontSize="11" fontWeight="600" fill="#334155">
-          민감도 점수 → (60점 이상: 상)
-        </text>
-        <text
-          x={14}
-          y={padTop + plotH / 2}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="600"
-          fill="#334155"
-          transform={`rotate(-90 14 ${padTop + plotH / 2})`}
-        >
-          체감도 점수 → (60점 이상: 상)
-        </text>
-
-        {/* Data points */}
-        {pledges.map((item) => {
-          const cx = toX(item.sensitivity.score);
-          const cy = toY(item.impact.score);
-          const isSelected = item.pledge_id === selectedId;
-          return (
-            <circle
-              key={item.pledge_id}
-              cx={cx}
-              cy={cy}
-              r={isSelected ? 7.5 : 4.2}
-              fill={QUADRANT_COLORS[item.quadrant]}
-              fillOpacity={isSelected ? 1 : 0.68}
-              stroke={isSelected ? "#0f172a" : "#ffffff"}
-              strokeWidth={isSelected ? 2.4 : 0.8}
-            >
-              <title>{`${item.title} (${item.quadrant_label}, 총점 ${item.scores.total})`}</title>
-            </circle>
-          );
-        })}
-
-        {/* Selected annotation */}
-        {selected && (
-          <g>
-            <circle
-              cx={toX(selected.sensitivity.score)}
-              cy={toY(selected.impact.score)}
-              r={12}
-              fill="none"
-              stroke="#0f172a"
-              strokeWidth={1.5}
-              strokeDasharray="3 2"
-            />
-          </g>
-        )}
-      </svg>
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "10px", fontSize: "12px", color: "#475569" }}>
-        <span><strong style={{ color: "#dc2626" }}>● Q1</strong> 집중 검토형</span>
-        <span><strong style={{ color: "#059669" }}>● Q2</strong> 생활 밀착형</span>
-        <span><strong style={{ color: "#d97706" }}>● Q3</strong> 구조 쟁점형</span>
-        <span><strong style={{ color: "#2563eb" }}>● Q4</strong> 기반 보완형</span>
-        {selected && (
-          <span style={{ marginLeft: "auto", color: "#0f172a", fontWeight: 600 }}>
-            선택됨: {selected.pledge_id} ({selected.quadrant_label})
+        <span className="label-sm" style={{ color: "var(--light-on-surface-variant)" }}>
+          {selected
+            ? `현재 선택: ${selected.pledge_id} · ${selected.quadrant_label} (체감 ${selected.impact.score}점 / 민감 ${selected.sensitivity.score}점)`
+            : "표 안의 점을 누르면 해당 공약 상세로 이동합니다."}
+        </span>
+        {highlightedIds && highlightedIds.size > 0 && (
+          <span className="label-sm" style={{ color: "var(--light-primary)" }}>
+            굵은 점: 현재 페이지 목록
           </span>
         )}
       </div>
-    </div>
+    </article>
   );
 }

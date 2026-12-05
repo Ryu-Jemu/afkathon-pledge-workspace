@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skyNamdong" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4E0F1"/>
+      <stop offset="72%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skyNamdong)"/>
+  <!-- Coastal horizon & hills -->
+  <path d="M0 198 Q180 156 340 186 T640 174 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <!-- Sorae Bridge & City buildings -->
+  <rect x="112" y="132" width="42" height="76" rx="4" fill="#1F108E" fill-opacity="0.78"/>
+  <rect x="162" y="114" width="48" height="94" rx="4" fill="#5B5A86" fill-opacity="0.8"/>
+  <rect x="218" y="142" width="38" height="66" rx="4" fill="#5B5A86" fill-opacity="0.55"/>
+  <!-- Bridge arch -->
+  <path d="M280 208 Q380 124 480 208" stroke="#1F108E" stroke-width="4" fill="none"/>
+  <line x1="330" y1="168" x2="330" y2="208" stroke="#1F108E" stroke-width="2"/>
+  <line x1="380" y1="166" x2="380" y2="208" stroke="#1F108E" stroke-width="2"/>
+  <line x1="430" y1="168" x2="430" y2="208" stroke="#1F108E" stroke-width="2"/>
+  <rect x="498" y="146" width="52" height="62" rx="4" fill="#B45309" fill-opacity="0.28"/>
+  <!-- Sea / Port water -->
+  <rect x="0" y="208" width="640" height="72" fill="#E4E0F1"/>
+  <line x1="0" y1="208" x2="640" y2="208" stroke="#C8C4D5" stroke-width="1.5"/>
+  <path d="M40 232 Q180 224 320 232 T600 232" stroke="#5B5A86" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="24" y="22" width="156" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="102" y="41" text-anchor="middle" fill="#1F108E" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">인천광역시 남동구</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skyDaegu" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFDBCA"/>
+      <stop offset="72%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skyDaegu)"/>
+  <!-- Palgongsan ridges -->
+  <path d="M0 206 L160 120 L310 176 L460 108 L640 174 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <!-- 83 Tower & metro skyline -->
+  <rect x="304" y="54" width="14" height="160" rx="4" fill="#1F108E"/>
+  <polygon points="292,102 330,102 322,84 300,84" fill="#B45309"/>
+  <rect x="176" y="138" width="48" height="76" rx="4" fill="#5B5A86" fill-opacity="0.68"/>
+  <rect x="234" y="118" width="52" height="96" rx="4" fill="#5B5A86" fill-opacity="0.54"/>
+  <rect x="336" y="128" width="54" height="86" rx="4" fill="#5B5A86" fill-opacity="0.65"/>
+  <rect x="402" y="146" width="46" height="68" rx="4" fill="#5B5A86" fill-opacity="0.48"/>
+  <rect x="0" y="214" width="640" height="66" fill="#F5F3F0"/>
+  <line x1="0" y1="214" x2="640" y2="214" stroke="#C8C4D5" stroke-width="1.5"/>
+  <rect x="24" y="22" width="132" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="90" y="41" text-anchor="middle" fill="#78350F" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">대구광역시</text>
+</svg>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { QuadrantCode } from "@/types/pledge";
+import { CheckIcon, SearchIcon } from "@/components/Icons";
 
 interface FilterBarProps {
   query: string;
@@ -13,15 +14,14 @@ interface FilterBarProps {
   onCategoryChange: (val: string) => void;
   selectedQuadrant: QuadrantCode | "ALL";
   onQuadrantChange: (val: QuadrantCode | "ALL") => void;
-  onResetFilters: () => void;
 }
 
 const QUADRANT_FILTERS: Array<{ code: QuadrantCode | "ALL"; label: string }> = [
   { code: "ALL", label: "전체 유형" },
-  { code: "Q1", label: "집중 검토형(Q1)" },
-  { code: "Q2", label: "생활 밀착형(Q2)" },
-  { code: "Q3", label: "구조 쟁점형(Q3)" },
-  { code: "Q4", label: "기반 보완형(Q4)" },
+  { code: "Q1", label: "집중 검토형" },
+  { code: "Q2", label: "생활 밀착형" },
+  { code: "Q3", label: "구조 쟁점형" },
+  { code: "Q4", label: "기반 보완형" },
 ];
 
 export function FilterBar({
@@ -35,83 +35,164 @@ export function FilterBar({
   onCategoryChange,
   selectedQuadrant,
   onQuadrantChange,
-  onResetFilters,
 }: FilterBarProps) {
   return (
-    <section className="card" aria-label="공약 필터 및 검색">
-      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center", marginBottom: "12px" }}>
-        <div style={{ flex: "1 1 260px" }}>
+    <aside className="filter-rail" aria-label="공약 찾기 및 필터">
+      <div>
+        <h2 className="headline-md" style={{ marginBottom: "4px" }}>
+          쉬운 공약 찾기
+        </h2>
+        <p
+          className="body-sm"
+          style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
+        >
+          분야나 지역 버튼을 누르면 오른쪽 표와 공약 목록이 바로 바뀝니다.
+        </p>
+      </div>
+
+      {/* Search Input */}
+      <div>
+        <label
+          htmlFor="search-input"
+          className="label-md"
+          style={{ display: "block", marginBottom: "8px", color: "var(--light-on-surface)" }}
+        >
+          키워드 · 지역 검색
+        </label>
+        <form
+          className="search-form"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+          }}
+        >
           <input
-            type="text"
-            className="input-field"
+            id="search-input"
+            type="search"
+            className="search-input"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="공약명, 부서, 키워드 검색 (예: 교통, 돌봄, 주차장)"
-            aria-label="공약 키워드 검색"
+            placeholder="키워드·지역명 검색"
+            aria-label="공약 키워드 또는 지역명 검색"
           />
-        </div>
-        <button type="button" className="btn" onClick={onResetFilters}>
-          필터 초기화
-        </button>
+          <button
+            type="submit"
+            className="search-submit-btn"
+            aria-label="검색 실행"
+          >
+            <SearchIcon size={20} />
+          </button>
+        </form>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", fontWeight: 700, color: "#475569", minWidth: "56px" }}>지역</span>
+      {/* Category Filter Buttons */}
+      <div>
+        <h3
+          className="label-md"
+          style={{ margin: "0 0 8px", color: "var(--light-on-surface)" }}
+        >
+          분야 선택
+        </h3>
+        <div className="chip-group">
           <button
             type="button"
-            className={`btn ${selectedRegion === "ALL" ? "btn-active" : ""}`}
-            onClick={() => onRegionChange("ALL")}
-          >
-            전체 지역
-          </button>
-          {regions.map((region) => (
-            <button
-              key={region}
-              type="button"
-              className={`btn ${selectedRegion === region ? "btn-active" : ""}`}
-              onClick={() => onRegionChange(region)}
-            >
-              {region}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", fontWeight: 700, color: "#475569", minWidth: "56px" }}>분야</span>
-          <button
-            type="button"
-            className={`btn ${selectedCategory === "ALL" ? "btn-active" : ""}`}
+            aria-pressed={selectedCategory === "ALL"}
             onClick={() => onCategoryChange("ALL")}
+            className={`chip-btn ${
+              selectedCategory === "ALL" ? "chip-btn-selected" : "chip-btn-idle"
+            }`}
           >
-            전체 분야
+            {selectedCategory === "ALL" && <CheckIcon size={15} />}
+            <span>전체</span>
           </button>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`btn ${selectedCategory === cat ? "btn-active" : ""}`}
-              onClick={() => onCategoryChange(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", fontWeight: 700, color: "#475569", minWidth: "56px" }}>유형</span>
-          {QUADRANT_FILTERS.map((q) => (
-            <button
-              key={q.code}
-              type="button"
-              className={`btn ${selectedQuadrant === q.code ? "btn-active" : ""}`}
-              onClick={() => onQuadrantChange(q.code)}
-            >
-              {q.label}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onCategoryChange(cat)}
+                className={`chip-btn ${
+                  isActive ? "chip-btn-selected" : "chip-btn-idle"
+                }`}
+              >
+                {isActive && <CheckIcon size={15} />}
+                <span>{cat}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
-    </section>
+
+      {/* Region Filter Buttons (2-column grid for clean 8-municipality alignment) */}
+      <div>
+        <h3
+          className="label-md"
+          style={{ margin: "0 0 8px", color: "var(--light-on-surface)" }}
+        >
+          지역 선택
+        </h3>
+        <div className="chip-grid-2">
+          <button
+            type="button"
+            aria-pressed={selectedRegion === "ALL"}
+            onClick={() => onRegionChange("ALL")}
+            className={`chip-btn chip-span-full ${
+              selectedRegion === "ALL" ? "chip-btn-selected" : "chip-btn-idle"
+            }`}
+          >
+            {selectedRegion === "ALL" && <CheckIcon size={15} />}
+            <span>전체 지자체 ({regions.length}곳)</span>
+          </button>
+          {regions.map((region) => {
+            const isActive = selectedRegion === region;
+            return (
+              <button
+                key={region}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onRegionChange(region)}
+                className={`chip-btn ${
+                  isActive ? "chip-btn-selected" : "chip-btn-idle"
+                }`}
+              >
+                {isActive && <CheckIcon size={15} />}
+                <span>{region}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quadrant Filter Buttons */}
+      <div>
+        <h3
+          className="label-md"
+          style={{ margin: "0 0 8px", color: "var(--light-on-surface)" }}
+        >
+          유형별 모아보기
+        </h3>
+        <div className="chip-group">
+          {QUADRANT_FILTERS.map((q) => {
+            const isActive = selectedQuadrant === q.code;
+            return (
+              <button
+                key={q.code}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onQuadrantChange(q.code)}
+                className={`chip-btn ${
+                  isActive ? "chip-btn-selected" : "chip-btn-idle"
+                }`}
+              >
+                {isActive && <CheckIcon size={15} />}
+                <span>{q.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
   );
 }

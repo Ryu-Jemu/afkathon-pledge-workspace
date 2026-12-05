@@ -6,135 +6,184 @@ interface CandidateChartProps {
   pledges: PledgeItem[];
 }
 
-interface GroupStat {
-  candidate: string;
+interface RegionStat {
+  region: string;
   count: number;
-  avgTotal: number;
   avgSpec: number;
   avgExec: number;
   avgQuant: number;
   avgGov: number;
+  avgTotal: number;
 }
 
 export function CandidateChart({ pledges }: CandidateChartProps) {
   const groupedMap = new Map<string, PledgeItem[]>();
   for (const item of pledges) {
-    const arr = groupedMap.get(item.candidate) ?? [];
+    const arr = groupedMap.get(item.region) ?? [];
     arr.push(item);
-    groupedMap.set(item.candidate, arr);
+    groupedMap.set(item.region, arr);
   }
 
-  const stats: GroupStat[] = Array.from(groupedMap.entries()).map(([candidate, items]) => {
-    const n = items.length;
-    const avg = (fn: (p: PledgeItem) => number) =>
-      Math.round((items.reduce((acc, cur) => acc + fn(cur), 0) / n) * 10) / 10;
-    return {
-      candidate,
-      count: n,
-      avgTotal: avg((p) => p.scores.total),
-      avgSpec: avg((p) => p.scores.specificity),
-      avgExec: avg((p) => p.scores.execution),
-      avgQuant: avg((p) => p.scores.quantitative),
-      avgGov: avg((p) => p.scores.governance),
-    };
-  });
+  const stats: RegionStat[] = Array.from(groupedMap.entries())
+    .map(([region, items]) => {
+      const n = items.length;
+      const avg = (fn: (p: PledgeItem) => number) =>
+        Math.round(items.reduce((acc, cur) => acc + fn(cur), 0) / n);
+      return {
+        region,
+        count: n,
+        avgSpec: avg((p) => p.scores.specificity),
+        avgExec: avg((p) => p.scores.execution),
+        avgQuant: avg((p) => p.scores.quantitative),
+        avgGov: avg((p) => p.scores.governance),
+        avgTotal: Math.round(
+          items.reduce((acc, cur) => acc + cur.scores.total, 0) / n
+        ),
+      };
+    })
+    .sort((a, b) => b.avgTotal - a.avgTotal);
 
-  const width = 560;
-  const barAreaH = Math.max(150, stats.length * 64 + 34);
+  const rowHeight = 56;
+  const svgHeight = Math.max(88, stats.length * rowHeight + 24);
+  const barMaxW = 248;
 
   return (
-    <div className="card">
-      <div style={{ marginBottom: "10px" }}>
-        <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>
-          후보·지자체별 문안 구체성 점수 비교
-        </h2>
-        <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#475569" }}>
-          정당·이념 평가가 아닌 형식·구체성 4항목(대상·수단·정량·주체, 각 25점) 평균 비교
-        </p>
+    <article className="surface-card surface-card-stretch xl-col-5">
+      <div>
+        <header style={{ marginBottom: "14px" }}>
+          <h2 className="headline-md">지자체별 공약 꼼꼼함 비교</h2>
+          <p
+            className="body-sm"
+            style={{ margin: "4px 0 0", color: "var(--light-on-surface-variant)" }}
+          >
+            찬반 평가가 아니라 대상·방법·목표수치·예산 4가지(각 25점)가 얼마나 구체적인지 비교합니다.
+          </p>
+        </header>
+
+        <div className="chart-frame">
+          {stats.length === 0 ? (
+            <p
+              className="body-sm"
+              style={{
+                margin: "48px 0",
+                textAlign: "center",
+                color: "var(--light-on-surface-variant)",
+              }}
+            >
+              현재 조건에 해당하는 공약이 없습니다.
+            </p>
+          ) : (
+            <svg
+              viewBox={`0 0 460 ${svgHeight}`}
+              style={{ width: "100%", height: "auto", display: "block" }}
+              role="img"
+              aria-label="지자체별 공약 구체성 평균 점수 비교 막대 차트"
+            >
+              {stats.map((row, idx) => {
+                const y = 16 + idx * rowHeight;
+                const segments = [
+                  { val: row.avgSpec, color: "var(--light-primary)", label: "대상·지역" },
+                  { val: row.avgExec, color: "var(--light-secondary)", label: "실행수단" },
+                  { val: row.avgQuant, color: "var(--info)", label: "정량목표" },
+                  { val: row.avgGov, color: "var(--accent)", label: "재원·주체" },
+                ];
+                let curX = 12;
+
+                return (
+                  <g key={row.region}>
+                    <text
+                      x="12"
+                      y={y + 15}
+                      fill="var(--light-on-surface)"
+                      fontSize="14.5"
+                      fontWeight="700"
+                      fontFamily="IBM Plex Sans KR, sans-serif"
+                    >
+                      {row.region} ({row.count}건)
+                    </text>
+
+                    <rect
+                      x="12"
+                      y={y + 23}
+                      width={barMaxW}
+                      height="20"
+                      rx="6"
+                      fill="var(--light-surface-container-highest)"
+                    />
+
+                    {segments.map((seg) => {
+                      const w = (seg.val / 100) * barMaxW;
+                      const x = curX;
+                      curX += w;
+                      return (
+                        <rect
+                          key={seg.label}
+                          x={x}
+                          y={y + 23}
+                          width={w}
+                          height="20"
+                          fill={seg.color}
+                        >
+                          <title>{`${row.region} ${seg.label}: 평균 ${seg.val}/25점`}</title>
+                        </rect>
+                      );
+                    })}
+
+                    <text
+                      x={12 + barMaxW + 12}
+                      y={y + 38}
+                      fill="var(--light-on-surface)"
+                      fontSize="15"
+                      fontWeight="700"
+                      fontFamily="Spline Sans Mono, monospace"
+                    >
+                      평균 {row.avgTotal}점
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+        </div>
       </div>
 
-      {stats.length === 0 ? (
-        <p style={{ margin: "24px 0", fontSize: "13px", color: "#64748b", textAlign: "center" }}>
-          현재 필터 조건에 해당하는 공약이 없습니다.
-        </p>
-      ) : (
-        <>
-          <svg
-            viewBox={`0 0 ${width} ${barAreaH}`}
-            role="img"
-            aria-label="지자체별 공약 구체성 평균 점수 비교 막대 차트"
-            style={{ width: "100%", height: "auto", display: "block", background: "#ffffff", borderRadius: "10px", border: "1px solid #e2e8f0" }}
+      <div
+        style={{
+          marginTop: "12px",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "8px 12px",
+        }}
+      >
+        {[
+          { label: "대상·지역(25)", color: "var(--light-primary)" },
+          { label: "실행수단(25)", color: "var(--light-secondary)" },
+          { label: "정량목표(25)", color: "var(--info)" },
+          { label: "재원·주체(25)", color: "var(--accent)" },
+        ].map((item) => (
+          <span
+            key={item.label}
+            className="label-sm"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              color: "var(--light-on-surface-variant)",
+            }}
           >
-            {[0, 25, 50, 75, 100].map((tick) => {
-              const x = 150 + (tick / 100) * 370;
-              return (
-                <g key={tick}>
-                  <line x1={x} y1={16} x2={x} y2={barAreaH - 26} stroke="#e2e8f0" strokeWidth={1} />
-                  <text x={x} y={barAreaH - 8} textAnchor="middle" fontSize="10" fill="#64748b">
-                    {tick}점
-                  </text>
-                </g>
-              );
-            })}
-
-            {stats.map((row, idx) => {
-              const y = 28 + idx * 60;
-              const barW = (row.avgTotal / 100) * 370;
-              return (
-                <g key={row.candidate}>
-                  <text x={12} y={y + 16} fontSize="12" fontWeight="700" fill="#0f172a">
-                    {row.candidate}
-                  </text>
-                  <text x={12} y={y + 32} fontSize="11" fill="#64748b">
-                    {row.count}건 평균
-                  </text>
-                  <rect x={150} y={y + 4} width={370} height={22} rx={6} fill="#f1f5f9" />
-                  <rect x={150} y={y + 4} width={barW} height={22} rx={6} fill="#2563eb" />
-                  <text
-                    x={Math.min(510, 150 + barW + 8)}
-                    y={y + 19}
-                    fontSize="12"
-                    fontWeight="700"
-                    fill={barW > 320 ? "#ffffff" : "#1e293b"}
-                    textAnchor={barW > 320 ? "end" : "start"}
-                  >
-                    {row.avgTotal}점
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-
-          <div style={{ overflowX: "auto", marginTop: "12px" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", textAlign: "left", color: "#475569" }}>
-                  <th style={{ padding: "6px 4px" }}>주체</th>
-                  <th style={{ padding: "6px 4px" }}>건수</th>
-                  <th style={{ padding: "6px 4px" }}>대상·지역</th>
-                  <th style={{ padding: "6px 4px" }}>실행수단</th>
-                  <th style={{ padding: "6px 4px" }}>정량·기한</th>
-                  <th style={{ padding: "6px 4px" }}>재원·주체</th>
-                  <th style={{ padding: "6px 4px" }}>총점</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.map((row) => (
-                  <tr key={row.candidate} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "7px 4px", fontWeight: 600 }}>{row.candidate}</td>
-                    <td style={{ padding: "7px 4px" }}>{row.count}</td>
-                    <td style={{ padding: "7px 4px" }}>{row.avgSpec}</td>
-                    <td style={{ padding: "7px 4px" }}>{row.avgExec}</td>
-                    <td style={{ padding: "7px 4px" }}>{row.avgQuant}</td>
-                    <td style={{ padding: "7px 4px" }}>{row.avgGov}</td>
-                    <td style={{ padding: "7px 4px", fontWeight: 700, color: "#1d4ed8" }}>{row.avgTotal}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </div>
+            <span
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "3px",
+                backgroundColor: item.color,
+                display: "inline-block",
+              }}
+            />
+            {item.label}
+          </span>
+        ))}
+      </div>
+    </article>
   );
 }

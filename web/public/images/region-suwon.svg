@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skySuwon" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE"/>
+      <stop offset="72%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skySuwon)"/>
+  <path d="M0 198 Q180 144 360 184 T640 170 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <!-- Hwaseong Fortress gate silhouette -->
+  <path d="M220 214 L220 158 L420 158 L420 214 Z" fill="#DBDAD7" stroke="#918F9E" stroke-width="1.5"/>
+  <path d="M300 214 L300 184 A20 20 0 0 1 340 184 L340 214 Z" fill="#FBF9F6"/>
+  <path d="M242 158 L256 124 L384 124 L398 158 Z" fill="#1F108E"/>
+  <path d="M262 124 L276 102 L364 102 L378 124 Z" fill="#3730A3"/>
+  <rect x="96" y="138" width="46" height="76" rx="4" fill="#5B5A86" fill-opacity="0.5"/>
+  <rect x="498" y="130" width="52" height="84" rx="4" fill="#5B5A86" fill-opacity="0.5"/>
+  <rect x="0" y="214" width="640" height="66" fill="#F5F3F0"/>
+  <line x1="0" y1="214" x2="640" y2="214" stroke="#C8C4D5" stroke-width="1.5"/>
+  <rect x="24" y="22" width="144" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="96" y="41" text-anchor="middle" fill="#1F108E" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">경기도 수원시</text>
+</svg>

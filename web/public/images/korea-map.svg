@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 500" fill="none">
+  <rect width="420" height="500" fill="#FBF9F6"/>
+  <!-- Subtle coordinate grid -->
+  <g stroke="#EAE8E5" stroke-width="1">
+    <line x1="0" y1="100" x2="420" y2="100"/>
+    <line x1="0" y1="200" x2="420" y2="200"/>
+    <line x1="0" y1="300" x2="420" y2="300"/>
+    <line x1="0" y1="400" x2="420" y2="400"/>
+    <line x1="105" y1="0" x2="105" y2="500"/>
+    <line x1="210" y1="0" x2="210" y2="500"/>
+    <line x1="315" y1="0" x2="315" y2="500"/>
+  </g>
+  <!-- Sea subtle label -->
+  <text x="58" y="340" fill="#C8C4D5" font-family="IBM Plex Sans KR, sans-serif" font-size="11" font-weight="600" letter-spacing="2">서해</text>
+  <text x="342" y="180" fill="#C8C4D5" font-family="IBM Plex Sans KR, sans-serif" font-size="11" font-weight="600" letter-spacing="2">동해</text>
+  <text x="235" y="455" fill="#C8C4D5" font-family="IBM Plex Sans KR, sans-serif" font-size="11" font-weight="600" letter-spacing="2">남해</text>
+
+  <!-- South Korea Mainland Silhouette + Provincial Boundaries -->
+  <!-- Gangwon -->
+  <path d="M188 46 L232 42 L264 62 L292 110 L312 152 L292 164 L258 158 L226 150 L206 130 L186 106 L176 76 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Gyeonggi + Seoul + Incheon -->
+  <path d="M126 86 L156 64 L188 46 L176 76 L186 106 L206 130 L196 164 L168 176 L138 174 L116 154 L112 126 L124 108 Z" fill="#EFEEEB" stroke="#918F9E" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Ganghwa / Incheon Islands -->
+  <path d="M98 118 L112 114 L115 130 L102 134 Z" fill="#EFEEEB" stroke="#918F9E" stroke-width="1.2"/>
+  <circle cx="94" cy="144" r="5" fill="#EFEEEB" stroke="#918F9E" stroke-width="1.2"/>
+  <!-- Seoul inner ring -->
+  <path d="M148 118 L166 114 L172 128 L156 136 L144 128 Z" fill="#E4E0F1" stroke="#5B5A86" stroke-width="1.2"/>
+  <!-- Chungbuk -->
+  <path d="M206 130 L226 150 L258 158 L266 184 L244 218 L224 252 L198 250 L188 222 L196 192 L168 176 L196 164 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Chungnam + Daejeon + Sejong -->
+  <path d="M116 154 L138 174 L168 176 L196 192 L188 222 L198 250 L176 266 L148 262 L120 250 L100 226 L94 196 L108 172 Z" fill="#EFEEEB" stroke="#918F9E" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Gyeongbuk + Daegu -->
+  <path d="M258 158 L292 164 L312 152 L328 192 L334 240 L338 278 L312 292 L276 294 L244 282 L224 252 L244 218 L266 184 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Jeonbuk -->
+  <path d="M120 250 L148 262 L176 266 L198 250 L224 252 L222 288 L206 318 L170 326 L132 322 L114 298 L112 272 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Gyeongnam + Busan + Ulsan -->
+  <path d="M224 252 L244 282 L276 294 L312 292 L338 278 L334 318 L314 352 L284 374 L246 382 L218 370 L206 318 L222 288 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Jeonnam + Gwangju -->
+  <path d="M114 298 L132 322 L170 326 L206 318 L218 370 L198 404 L164 416 L128 410 L102 384 L96 346 L104 316 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Geoje & Namhae small islands -->
+  <circle cx="272" cy="390" r="6" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.2"/>
+  <circle cx="102" cy="418" r="5" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.2"/>
+  <circle cx="142" cy="426" r="6" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.2"/>
+  <!-- Jeju -->
+  <path d="M112 464 C112 454 134 448 156 450 C176 452 184 462 178 472 C170 480 140 482 122 476 C114 474 112 470 112 464 Z" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.5"/>
+  <!-- Ulleungdo -->
+  <circle cx="378" cy="148" r="4" fill="#F5F3F0" stroke="#C8C4D5" stroke-width="1.2"/>
+</svg>

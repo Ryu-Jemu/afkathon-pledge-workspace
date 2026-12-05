@@ -12,7 +12,7 @@ from scorer import score_pledge
 
 
 def run(raw_dir: Path, output_path: Path, web_sync_path: Path | None = None) -> None:
-    pledges, source_files = load_directory(raw_dir)
+    pledges, source_files, macro_indicators = load_directory(raw_dir)
     enriched: list[dict] = []
     for pledge in pledges:
         score_info = score_pledge(pledge)
@@ -23,9 +23,9 @@ def run(raw_dir: Path, output_path: Path, web_sync_path: Path | None = None) -> 
     if web_sync_path is not None:
         targets.append(web_sync_path)
 
-    payload = export_json(enriched, source_files, targets)
+    payload = export_json(enriched, source_files, targets, macro_indicators)
     summary = payload["summary"]
-    print(f"Processed {summary['total_count']} pledges from {len(source_files)} files.")
+    print(f"Processed {summary['total_count']} pledges from {len(source_files)} files (macro indicators: {len(macro_indicators)} rows).")
     print(f"Quadrants: {summary['quadrant_counts']}")
     for stat in summary["candidate_stats"]:
         print(

@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any
 
 
-def build_summary(pledges: list[dict[str, Any]], source_files: list[str]) -> dict[str, Any]:
+def build_summary(
+    pledges: list[dict[str, Any]],
+    source_files: list[str],
+    macro_indicators: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Compute pre-aggregated metrics for static Next.js rendering."""
     quadrant_counts = Counter(p["quadrant"] for p in pledges)
     category_counts = Counter(p["category"] for p in pledges)
@@ -52,6 +56,7 @@ def build_summary(pledges: list[dict[str, Any]], source_files: list[str]) -> dic
             "Q4": quadrant_counts.get("Q4", 0),
         },
         "candidate_stats": candidate_stats,
+        "macro_indicators": macro_indicators or [],
     }
 
 
@@ -59,10 +64,11 @@ def export_json(
     pledges: list[dict[str, Any]],
     source_files: list[str],
     output_paths: list[Path],
+    macro_indicators: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Write the precomputed payload to one or more target JSON paths."""
     payload = {
-        "summary": build_summary(pledges, source_files),
+        "summary": build_summary(pledges, source_files, macro_indicators),
         "pledges": pledges,
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2)

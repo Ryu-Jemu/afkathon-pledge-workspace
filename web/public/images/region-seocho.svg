@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skySeocho" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4E0F1"/>
+      <stop offset="72%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skySeocho)"/>
+  <!-- Umyeonsan silhouette -->
+  <path d="M0 202 Q150 132 310 182 T640 168 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <!-- Seocho cultural hall & urban corridor -->
+  <rect x="130" y="124" width="52" height="90" rx="4" fill="#5B5A86" fill-opacity="0.68"/>
+  <rect x="194" y="96" width="60" height="118" rx="4" fill="#1F108E" fill-opacity="0.82"/>
+  <path d="M276 214 L276 150 Q332 110 388 150 L388 214 Z" fill="#1F108E" fill-opacity="0.9"/>
+  <rect x="404" y="114" width="56" height="100" rx="4" fill="#5B5A86" fill-opacity="0.65"/>
+  <rect x="470" y="142" width="44" height="72" rx="4" fill="#B45309" fill-opacity="0.35"/>
+  <rect x="0" y="214" width="640" height="66" fill="#F5F3F0"/>
+  <line x1="0" y1="214" x2="640" y2="214" stroke="#C8C4D5" stroke-width="1.5"/>
+  <rect x="24" y="22" width="156" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="102" y="41" text-anchor="middle" fill="#1F108E" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">서울특별시 서초구</text>
+</svg>

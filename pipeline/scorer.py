@@ -8,28 +8,36 @@ from typing import Any
 TARGET_KEYWORDS = (
     "청년", "어르신", "노인", "아동", "어린이", "영유아", "청소년", "학생", "신혼",
     "다자녀", "다문화", "장애인", "여성", "경력단절", "소상공인", "중소기업", "기업",
-    "주민", "시민", "군민", "근로자", "은퇴자", "위기가구", "보훈", "취약", "독거",
+    "주민", "시민", "군민", "구민", "근로자", "은퇴자", "위기가구", "보훈", "취약", "독거",
+    "농업인", "농민", "임산부", "산모", "가정", "맞벌이", "학부모",
 )
 
 LOCATION_KEYWORDS = (
     "역", "지구", "산단", "단지", "노선", "도로", "사거리", "광장", "공원",
     "고속도로", "미사", "감북", "초이", "덕풍", "풍산", "강일", "위례", "수석",
     "하남", "남동", "소래", "계룡", "엄사", "골목", "원도심", "취약지역", "안심거리",
+    "서초", "양재", "반포", "방배", "잠원", "우면", "내곡", "경부",
+    "수원", "광교", "영통", "팔달", "권선", "장안", "양평", "용문", "옥천", "두물머리",
+    "대구", "달성", "비슬", "현풍", "옥포", "화원", "유가", "구지", "다사", "신공항", "군공항",
 )
 
 EXECUTION_STRONG = (
     "건립", "설치", "구축", "조성", "신설", "증축", "개설", "개편", "지중화", "개보수",
     "확장", "도입", "지원", "융자", "바우처", "수당", "접종", "매칭", "설립", "준공영제",
-    "플랫폼", "센터", "서비스", "조례", "지급", "공급", "유치", "완공", "연장",
+    "플랫폼", "센터", "서비스", "조례", "지급", "공급", "유치", "완공", "연장", "이전",
+    "복합개발", "입체화", "리모델링", "정비", "협약", "지정",
 )
 
-EXECUTION_GENERAL = ("추진", "확대", "강화", "활성화", "개선", "운영", "발굴", "검토", "계획", "육성", "저지", "최소화")
+EXECUTION_GENERAL = ("추진", "확대", "강화", "활성화", "개선", "운영", "발굴", "검토", "계획", "육성", "저지", "최소화", "완화")
 
-QUANT_PATTERN = re.compile(r"(\d+(?:\.\d+)?\s*(?:호선|대|개소|%|억|만|원|년|월|일|km|m|세|인|명|차|단계)?|단계별|조기|차질\s*없는|제로화|전면|무료)")
+QUANT_PATTERN = re.compile(
+    r"(\d+(?:\.\d+)?\s*(?:호선|대|개소|%|억|만|원|년|월|일|km|m|세|인|명|차|단계|개|건|회|종)?|단계별|조기|차질\s*없는|제로화|전면|무료)"
+)
 
 BUDGET_KEYWORDS = (
-    "예산", "재원", "국비", "도비", "시비", "구비", "기금", "수당", "지원금",
+    "예산", "재원", "국비", "도비", "시비", "구비", "군비", "기금", "수당", "지원금",
     "바우처", "융자", "신용보증", "무료", "투자", "준공영제", "보상", "유치단", "재단",
+    "민자", "민간제안", "국고", "KDI",
 )
 
 
@@ -47,11 +55,12 @@ def score_pledge(pledge: dict[str, Any]) -> dict[str, Any]:
     dept = pledge["department"]
     status = pledge["status"]
     raw_cat = pledge.get("raw_category", "")
-    text_for_eval = f"{title} {raw_cat}"
+    detail_text = pledge.get("detail_text", "")
+    eval_text = f"{title} {detail_text} {raw_cat}"
 
     # 1. 대상·지역 구체성 (25점)
-    targets = _find_matches(text_for_eval, TARGET_KEYWORDS)
-    locations = _find_matches(text_for_eval, LOCATION_KEYWORDS)
+    targets = _find_matches(eval_text, TARGET_KEYWORDS)
+    locations = _find_matches(eval_text, LOCATION_KEYWORDS)
     if targets and locations:
         s1 = 25
         r1 = f"수혜 대상({', '.join(targets[:3])})과 지역·공간({', '.join(locations[:3])})이 모두 명시됨 (25/25)."
@@ -63,11 +72,12 @@ def score_pledge(pledge: dict[str, Any]) -> dict[str, Any]:
         r1 = f"지역·공간({', '.join(locations[:3])})은 특정되었으나 수혜 대상 집단 표기가 일반적임 (16/25)."
     else:
         s1 = 8
-        r1 = "원문 제목상 특정 수혜 대상이나 세부 위치 표기가 확인되지 않음 (8/25)."
+        r1 = "원문 제목과 지표상 특정 수혜 대상이나 세부 위치 표기가 확인되지 않음 (8/25)."
 
     # 2. 실행 수단·방식 (25점)
-    strong_exec = _find_matches(title, EXECUTION_STRONG)
-    gen_exec = _find_matches(title, EXECUTION_GENERAL)
+    exec_text = f"{title} {detail_text}"
+    strong_exec = _find_matches(exec_text, EXECUTION_STRONG)
+    gen_exec = _find_matches(exec_text, EXECUTION_GENERAL)
     if len(strong_exec) >= 2:
         s2 = 25
         r2 = f"구체적 이행 수단({', '.join(strong_exec[:3])})이 복수로 제시됨 (25/25)."
@@ -82,23 +92,23 @@ def score_pledge(pledge: dict[str, Any]) -> dict[str, Any]:
         r2 = "이행 수단·방식을 나타내는 구체적 동사/수단어가 부족함 (6/25)."
 
     # 3. 정량 목표·기한 (25점)
-    quant_matches = [m.group(0).strip() for m in QUANT_PATTERN.finditer(title)]
+    quant_matches = [m.group(0).strip() for m in QUANT_PATTERN.finditer(exec_text)]
     has_rate = "%" in status or "완료" in status or "이행 후" in status
     if quant_matches and has_rate:
         s3 = 25
-        r3 = f"문안 내 정량·단계 표현({', '.join(quant_matches[:2])})과 추진상태({status})가 확인됨 (25/25)."
+        r3 = f"문안 내 정량·목표 표현({', '.join(quant_matches[:2])})과 추진상태({status})가 확인됨 (25/25)."
     elif quant_matches:
         s3 = 20
-        r3 = f"문안 내 수치·범위 표현({', '.join(quant_matches[:2])})이 포함됨 (20/25)."
+        r3 = f"문안 내 수치·목표연도·범위 표현({', '.join(quant_matches[:2])})이 포함됨 (20/25)."
     elif has_rate:
         s3 = 14
-        r3 = f"추진상태({status})로 이행 단계는 추적 가능하나 공약명 내 목표 수치·기한이 없음 (14/25)."
+        r3 = f"추진상태({status})로 이행 단계는 추적 가능하나 문안 내 목표 수치·기한이 없음 (14/25)."
     else:
         s3 = 7
-        r3 = "공약명 내 수치 목표·완료 기한 표기가 확인되지 않음 (7/25)."
+        r3 = "문안 내 수치 목표·완료 기한 표기가 확인되지 않음 (7/25)."
 
     # 4. 재원·추진 주체 (25점)
-    budget_hits = _find_matches(text_for_eval, BUDGET_KEYWORDS)
+    budget_hits = _find_matches(eval_text, BUDGET_KEYWORDS)
     has_dept = bool(dept and dept != "미지정")
     if has_dept and budget_hits:
         s4 = 25

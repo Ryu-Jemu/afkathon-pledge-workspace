@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skyHanam" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE"/>
+      <stop offset="70%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skyHanam)"/>
+  <!-- Geomdansan mountains -->
+  <path d="M0 190 L130 112 L250 170 L390 98 L530 164 L640 136 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <path d="M0 208 L175 154 L320 194 L490 144 L640 188 L640 280 L0 280 Z" fill="#DBDAD7"/>
+  <!-- Union Tower & Misa City silhouette -->
+  <rect x="296" y="68" width="16" height="140" rx="4" fill="#1F108E"/>
+  <ellipse cx="304" cy="96" rx="22" ry="7" fill="#3730A3"/>
+  <rect x="190" y="138" width="38" height="70" rx="4" fill="#5B5A86" fill-opacity="0.7"/>
+  <rect x="236" y="122" width="44" height="86" rx="4" fill="#5B5A86" fill-opacity="0.55"/>
+  <rect x="330" y="132" width="46" height="76" rx="4" fill="#5B5A86" fill-opacity="0.65"/>
+  <rect x="384" y="148" width="36" height="60" rx="4" fill="#5B5A86" fill-opacity="0.45"/>
+  <!-- Han River -->
+  <rect x="0" y="208" width="640" height="72" fill="#DBEAFE"/>
+  <path d="M20 228 Q160 220 320 228 T620 228" stroke="#1D4ED8" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M60 248 Q200 240 360 248 T600 248" stroke="#1D4ED8" stroke-opacity="0.25" stroke-width="2"/>
+  <!-- Badge -->
+  <rect x="24" y="22" width="144" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="96" y="41" text-anchor="middle" fill="#1F108E" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">경기도 하남시</text>
+</svg>

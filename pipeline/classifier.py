@@ -62,11 +62,12 @@ def classify_pledge(pledge: dict[str, Any], score_info: dict[str, Any]) -> dict[
     title = pledge["title"]
     category = pledge["category"]
     dept = pledge["department"]
-    combined = f"{title} {category} {dept}"
+    detail_text = pledge.get("detail_text", "")
+    eval_text = f"{title} {detail_text}"
 
     # --- Impact (체감도: 0~100 -> 상 >= 60, 중 35~59, 하 < 35) ---
-    direct_hits = _matched(title, DIRECT_BENEFIT_KEYWORDS)
-    indirect_hits = _matched(title, INDIRECT_IMPACT_KEYWORDS)
+    direct_hits = _matched(eval_text, DIRECT_BENEFIT_KEYWORDS)
+    indirect_hits = _matched(eval_text, INDIRECT_IMPACT_KEYWORDS)
     impact_score = 32
     if category in HIGH_IMPACT_CATEGORIES:
         impact_score += 22
@@ -102,8 +103,8 @@ def classify_pledge(pledge: dict[str, Any], score_info: dict[str, Any]) -> dict[
         impact_reason = f"분야({category}) 특성을 기준으로 체감도 '{impact_level}'({impact_score}점)로 판정."
 
     # --- Sensitivity (민감도: 0~100 -> 상 >= 60, 중 35~59, 하 < 35) ---
-    high_sens = _matched(title, HIGH_SENSITIVITY_KEYWORDS)
-    mod_sens = _matched(title, MOD_SENSITIVITY_KEYWORDS)
+    high_sens = _matched(eval_text, HIGH_SENSITIVITY_KEYWORDS)
+    mod_sens = _matched(eval_text, MOD_SENSITIVITY_KEYWORDS)
     sens_score = 26
     sens_score += min(45, len(high_sens) * 18)
     sens_score += min(18, len(mod_sens) * 7)

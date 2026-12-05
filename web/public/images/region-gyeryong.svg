@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <defs>
+    <linearGradient id="skyGyeryong" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="68%" stop-color="#FBF9F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#skyGyeryong)"/>
+  <circle cx="515" cy="70" r="28" fill="#FDE68A"/>
+  <!-- Gyeryongsan mountain peaks -->
+  <path d="M0 212 L118 118 L215 162 L328 84 L446 154 L554 114 L640 168 L640 280 L0 280 Z" fill="#EAE8E5"/>
+  <path d="M0 218 L156 156 L278 194 L396 138 L522 184 L640 162 L640 280 L0 280 Z" fill="#DBDAD7"/>
+  <!-- Civic plaza & low-rise town -->
+  <rect x="190" y="164" width="64" height="52" rx="4" fill="#5B5A86" fill-opacity="0.65"/>
+  <rect x="268" y="148" width="96" height="68" rx="4" fill="#1F108E" fill-opacity="0.82"/>
+  <rect x="286" y="138" width="60" height="12" rx="3" fill="#B45309"/>
+  <rect x="378" y="168" width="56" height="48" rx="4" fill="#5B5A86" fill-opacity="0.5"/>
+  <!-- Ground -->
+  <rect x="0" y="216" width="640" height="64" fill="#F5F3F0"/>
+  <line x1="0" y1="216" x2="640" y2="216" stroke="#C8C4D5" stroke-width="1.5"/>
+  <rect x="24" y="22" width="144" height="30" rx="15" fill="#FFFFFF" stroke="#C8C4D5"/>
+  <text x="96" y="41" text-anchor="middle" fill="#78350F" font-family="IBM Plex Sans KR, sans-serif" font-size="13" font-weight="700">충청남도 계룡시</text>
+</svg>
