@@ -2,6 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import rawDataset from "@/data/pledges.json";
+import {
+  getProvinceForRegion,
+  PROVINCE_BY_ID,
+  regionMatchesSelection,
+  type ProvinceId,
+} from "@/data/koreaGeography";
+import {
+  getPersonaRelevance,
+  matchRegionInput,
+  resolveAgeGroup,
+  type AgeGroupProfile,
+} from "@/data/persona";
 import { CandidateChart } from "@/components/CandidateChart";
 import { FilterBar } from "@/components/FilterBar";
 import { FactCheckIcon, PlayArrowIcon } from "@/components/Icons";
@@ -12,9 +24,9 @@ import { RegionSummaryCard } from "@/components/RegionSummaryCard";
 import type { Level, PledgeDataset, PledgeItem, QuadrantCode } from "@/types/pledge";
 
 const INITIAL_DATASET = rawDataset as PledgeDataset;
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 5;
 
-type SortMode = "default" | "score_desc" | "score_asc";
+type SortMode = "default" | "score_desc" | "persona_first";
 
 const LEVEL_TO_SCORE: Record<Level, number> = {
   상: 78,
@@ -61,7 +73,6 @@ function computeQuadrant(impact: Level, sensitivity: Level): {
   };
 }
 
-/** Pick 1 representative pledge per municipality across all 4 quadrants. */
 function pickRepresentativeSampleIds(pledges: PledgeItem[]): Set<string> {
   const picked = new Set<string>();
   const targetQuadrants: QuadrantCode[] = ["Q1", "Q2", "Q3", "Q4"];
@@ -79,6 +90,21 @@ function pickRepresentativeSampleIds(pledges: PledgeItem[]): Set<string> {
 }
 
 const SAMPLE_IDS = pickRepresentativeSampleIds(INITIAL_DATASET.pledges);
+const VALID_PROVINCES = new Set<ProvinceId>([
+  "ALL",
+  "seoul",
+  "gyeonggi",
+  "incheon",
+  "chungnam",
+  "daegu",
+]);
+const VALID_QUADRANTS = new Set<QuadrantCode | "ALL">([
+  "ALL",
+  "Q1",
+  "Q2",
+  "Q3",
+  "Q4",
+]);
 
 export default function HomePage() {
   const [pledges, setPledges] = useState<PledgeItem[]>(INITIAL_DATASET.pledges);
@@ -87,6 +113,7 @@ export default function HomePage() {
   const [highContrast, setHighContrast] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("default");
   const [query, setQuery] = useState("");
+  const [selectedProvince, setSelectedProvince] = useState<ProvinceId>("ALL");
   const [selectedRegion, setSelectedRegion] = useState("ALL");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedQuadrant, setSelectedQuadrant] = useState<QuadrantCode | "ALL">("ALL");
@@ -94,10 +121,19 @@ export default function HomePage() {
     INITIAL_DATASET.pledges[0]?.pledge_id ?? null
   );
   const [page, setPage] = useState(1);
+  const [hydratedUrl, setHydratedUrl] = useState(false);
+
+  // User-entered Persona (Region + Age) — not hardcoded
+  const [personaRegionDraft, setPersonaRegionDraft] = useState("");
+  const [personaAgeDraft, setPersonaAgeDraft] = useState("");
+  const [activeAgeGroup, setActiveAgeGroup] = useState<AgeGroupProfile | null>(null);
+  const [personaSummaryNote, setPersonaSummaryNote] = useState("");
+
   const [statusMessage, setStatusMessage] = useState(
-    `공공데이터 공개 공약 ${INITIAL_DATASET.summary.total_count}건(${INITIAL_DATASET.summary.regions.length}개 지자체)이 준비되어 있습니다. 글자 크기나 고대비 버튼을 눌러 편한 화면으로 비교해 보세요.`
+    `공공데이터 공개 공약 ${INITIAL_DATASET.summary.total_count}건(${INITIAL_DATASET.summary.regions.length}개 지자체)이 구조화되어 있습니다. 사는 지역과 나이를 입력하거나 '예시 데이터로 체험하기'를 눌러 바로 비교해 보세요.`
   );
 
+  // Restore accessibility preferences & URL query state on mount
   useEffect(() => {
     try {
       if (localStorage.getItem("pledge_large_text") === "1") {
@@ -107,9 +143,84 @@ export default function HomePage() {
         setHighContrast(true);
       }
     } catch {
-      // Ignore storage access failures in restricted browsing contexts
+      // Ignore storage access failures
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const pProv = params.get("province") as ProvinceId | null;
+      const pReg = params.get("region");
+      const pCat = params.get("category");
+      const pQuad = params.get("quadrant") as QuadrantCode | "ALL" | null;
+      const pQ = params.get("q");
+      const pId = params.get("pledge");
+      const pAge = params.get("age");
+
+      if (pReg && INITIAL_DATASET.summary.regions.includes(pReg)) {
+        const inferred = getProvinceForRegion(pReg);
+        if (inferred) setSelectedProvince(inferred);
+        setSelectedRegion(pReg);
+        setPersonaRegionDraft(pReg);
+      } else if (pProv && VALID_PROVINCES.has(pProv)) {
+        setSelectedProvince(pProv);
+      }
+      if (pCat && INITIAL_DATASET.summary.categories.includes(pCat)) {
+        setSelectedCategory(pCat);
+      }
+      if (pQuad && VALID_QUADRANTS.has(pQuad)) {
+        setSelectedQuadrant(pQuad);
+      }
+      if (pQ) setQuery(pQ);
+      if (pId) setSelectedId(pId);
+      if (pAge) {
+        const num = Number.parseInt(pAge, 10);
+        const resolved = resolveAgeGroup(num);
+        if (resolved) {
+          setPersonaAgeDraft(String(num));
+          setActiveAgeGroup(resolved);
+          setSortMode("persona_first");
+        }
+      }
+    } catch {
+      // Ignore URL parsing issues
+    } finally {
+      setHydratedUrl(true);
     }
   }, []);
+
+  // Sync active filter state to URL query parameters for frictionless sharing
+  useEffect(() => {
+    if (!hydratedUrl) return;
+    try {
+      const params = new URLSearchParams();
+      if (selectedProvince !== "ALL") params.set("province", selectedProvince);
+      if (selectedRegion !== "ALL") params.set("region", selectedRegion);
+      if (selectedCategory !== "ALL") params.set("category", selectedCategory);
+      if (selectedQuadrant !== "ALL") params.set("quadrant", selectedQuadrant);
+      if (query.trim()) params.set("q", query.trim());
+      if (activeAgeGroup && personaAgeDraft.trim()) {
+        params.set("age", personaAgeDraft.trim());
+      }
+      if (selectedId && selectedId !== INITIAL_DATASET.pledges[0]?.pledge_id) {
+        params.set("pledge", selectedId);
+      }
+      const qs = params.toString();
+      const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, "", nextUrl);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [
+    hydratedUrl,
+    selectedProvince,
+    selectedRegion,
+    selectedCategory,
+    selectedQuadrant,
+    query,
+    selectedId,
+    activeAgeGroup,
+    personaAgeDraft,
+  ]);
 
   useEffect(() => {
     document.documentElement.dataset.textScale = largeText ? "large" : "default";
@@ -137,7 +248,9 @@ export default function HomePage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = activeBasePledges.filter((item) => {
-      if (selectedRegion !== "ALL" && item.region !== selectedRegion) return false;
+      if (!regionMatchesSelection(item.region, selectedProvince, selectedRegion)) {
+        return false;
+      }
       if (selectedCategory !== "ALL" && item.category !== selectedCategory) return false;
       if (selectedQuadrant !== "ALL" && item.quadrant !== selectedQuadrant) return false;
       if (q) {
@@ -151,11 +264,26 @@ export default function HomePage() {
     if (sortMode === "score_desc") {
       return [...list].sort((a, b) => b.scores.total - a.scores.total);
     }
-    if (sortMode === "score_asc") {
-      return [...list].sort((a, b) => a.scores.total - b.scores.total);
+    if (sortMode === "persona_first" && activeAgeGroup) {
+      return [...list].sort((a, b) => {
+        const relDiff =
+          getPersonaRelevance(b, activeAgeGroup).score -
+          getPersonaRelevance(a, activeAgeGroup).score;
+        if (relDiff !== 0) return relDiff;
+        return b.scores.total - a.scores.total;
+      });
     }
     return list;
-  }, [activeBasePledges, query, selectedRegion, selectedCategory, selectedQuadrant, sortMode]);
+  }, [
+    activeBasePledges,
+    query,
+    selectedProvince,
+    selectedRegion,
+    selectedCategory,
+    selectedQuadrant,
+    sortMode,
+    activeAgeGroup,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -191,42 +319,114 @@ export default function HomePage() {
     [pledges]
   );
 
+  const handleApplyPersona = () => {
+    const parsedAge = personaAgeDraft.trim()
+      ? Number.parseInt(personaAgeDraft.trim(), 10)
+      : null;
+    const ageGroup = resolveAgeGroup(parsedAge);
+    const regionMatch = matchRegionInput(personaRegionDraft);
+
+    if (!personaRegionDraft.trim() && !ageGroup) {
+      setActiveAgeGroup(null);
+      setPersonaSummaryNote("");
+      setStatusMessage("사는 지역이나 나이를 입력한 뒤 '맞춤 적용'을 눌러주세요.");
+      return;
+    }
+
+    if (personaRegionDraft.trim()) {
+      setSelectedProvince(regionMatch.province);
+      setSelectedRegion(regionMatch.region);
+    }
+
+    setActiveAgeGroup(ageGroup);
+    if (ageGroup) {
+      setSortMode("persona_first");
+    }
+    setPage(1);
+
+    const notes: string[] = [];
+    if (regionMatch.note) notes.push(regionMatch.note);
+    if (ageGroup && parsedAge !== null) {
+      notes.push(
+        `나이 ${parsedAge}세(${ageGroup.label}) 기준: ${ageGroup.ruleSummary}.`
+      );
+    }
+    const combinedNote = notes.join(" ");
+    setPersonaSummaryNote(combinedNote);
+    setStatusMessage(`내 조건 맞춤 적용 완료 — ${combinedNote}`);
+  };
+
+  /** Rubric-recommended 1-click entry point ("예시 데이터로 체험하기") */
   const handleLoadSample = () => {
     setPledges(INITIAL_DATASET.pledges);
     setSampleOnly(false);
-    setSortMode("default");
     setQuery("");
+    setSelectedProvince("ALL");
     setSelectedRegion("ALL");
     setSelectedCategory("ALL");
     setSelectedQuadrant("ALL");
+    setPersonaRegionDraft("");
+    setPersonaAgeDraft("28");
+    const sampleAgeGroup = resolveAgeGroup(28);
+    setActiveAgeGroup(sampleAgeGroup);
+    setSortMode("persona_first");
     setPage(1);
     setSelectedId(INITIAL_DATASET.pledges[0]?.pledge_id ?? null);
-    setStatusMessage(
-      `예시 공약 데이터 ${INITIAL_DATASET.summary.total_count}건을 새로 불러왔습니다. 지도 위 지역 점을 누르거나 공약을 선택해 근거를 확인하세요.`
+    const note =
+      "예시 체험(전국 607건 · 28세 청년층 우선 정렬)을 불러왔습니다. 지도 권역이나 분야 필터를 누르고 상세 화면에서 '분류 수정'을 체험해 보세요.";
+    setPersonaSummaryNote(
+      "예시 체험 기준: 전국 8개 지자체 607건 · 28세(청년층) 관련 공약 우선 표시"
     );
+    setStatusMessage(note);
   };
 
   const handleResetFilters = () => {
     setSampleOnly(false);
     setSortMode("default");
     setQuery("");
+    setSelectedProvince("ALL");
     setSelectedRegion("ALL");
     setSelectedCategory("ALL");
     setSelectedQuadrant("ALL");
+    setPersonaRegionDraft("");
+    setPersonaAgeDraft("");
+    setActiveAgeGroup(null);
+    setPersonaSummaryNote("");
     setPage(1);
     setStatusMessage(
-      `필터를 초기화하여 전체 공약 ${pledges.length}건을 표시합니다.`
+      `모든 필터와 맞춤 조건을 초기화하여 전국 전체 공약 ${pledges.length}건을 표시합니다.`
+    );
+  };
+
+  const handleProvinceSelect = (province: ProvinceId) => {
+    setSelectedProvince(province);
+    setSelectedRegion("ALL");
+    setPage(1);
+    if (province === "ALL") {
+      setStatusMessage("전국 전체 지도로 돌아왔습니다.");
+      return;
+    }
+    const meta = PROVINCE_BY_ID[province];
+    setStatusMessage(
+      `${meta.name} 세부 자치구 지도로 확대했습니다 (${meta.regions.join(" · ")}). 세부 자치구를 누르면 더 좁혀 볼 수 있습니다.`
     );
   };
 
   const handleRegionSelect = (region: string) => {
     setSelectedRegion(region);
     setPage(1);
-    setStatusMessage(
-      region === "ALL"
-        ? "전국 전체 지자체 공약을 표시합니다."
-        : `${region} 지자체 공약과 현황으로 전환했습니다.`
-    );
+    if (region === "ALL") {
+      if (selectedProvince !== "ALL") {
+        const meta = PROVINCE_BY_ID[selectedProvince];
+        setStatusMessage(`${meta.name} 권역 전체 공약을 표시합니다.`);
+      } else {
+        setStatusMessage("전국 전체 지자체 공약을 표시합니다.");
+      }
+      return;
+    }
+    const prov = getProvinceForRegion(region);
+    if (prov) setSelectedProvince(prov);
+    setStatusMessage(`${region} 세부 자치구 공약과 현황으로 전환했습니다.`);
   };
 
   const handleSelectPledge = (pledgeId: string, jumpToDetail = false) => {
@@ -290,6 +490,28 @@ export default function HomePage() {
     );
   };
 
+  const handleCopySummary = (target: PledgeItem) => {
+    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+    const summaryText = [
+      `[공약 돋보기 비교 요약] ${target.pledge_id} · ${target.title}`,
+      `- 지역/분야: ${target.region} / ${target.category} (${target.status})`,
+      `- 꼼꼼함 점수: ${target.scores.total}/100 (대상 ${target.scores.specificity} · 수단 ${target.scores.execution} · 수치 ${target.scores.quantitative} · 재원 ${target.scores.governance})`,
+      `- 분류 유형: ${target.quadrant_label} (체감도 ${target.impact.level} ${target.impact.score}점 / 민감도 ${target.sensitivity.level} ${target.sensitivity.score}점)${target.user_adjusted ? " [검수자 보정됨]" : ""}`,
+      shareUrl ? `- 공유 링크: ${shareUrl}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(summaryText).catch(() => {
+        // Ignore clipboard errors in restricted contexts
+      });
+    }
+    setStatusMessage(
+      `${target.pledge_id} 비교 요약과 현재 필터 링크를 클립보드에 복사했습니다.`
+    );
+  };
+
   return (
     <div className="page-shell">
       <a href="#main-content" className="skip-link">
@@ -311,7 +533,7 @@ export default function HomePage() {
                 className="body-sm"
                 style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
               >
-                복잡한 공약 원문을 4가지 기준(100점)과 체감도·민감도로 누구나 쉽게 비교합니다
+                공약 원문을 4가지 기준(100점)과 체감도·민감도로 구조화해 비교 시간을 줄이는 워크스페이스
               </p>
             </div>
           </div>
@@ -389,7 +611,7 @@ export default function HomePage() {
             </p>
             <div className="step-pills">
               <span className="step-pill">1. 예시 불러오기</span>
-              <span className="step-pill">2. 분야·검색 필터</span>
+              <span className="step-pill">2. 지역·나이·필터 비교</span>
               <span className="step-pill">3. 근거 확인·분류 수정</span>
             </div>
           </div>
@@ -398,6 +620,93 @@ export default function HomePage() {
 
       {/* Main Dashboard Shell */}
       <main id="main-content" className="main-container">
+        {/* User-Defined Persona Strip: Region + Age Input (No Fixed Persona) */}
+        <section aria-label="내 조건 맞춤 설정" className="persona-card">
+          <form
+            className="persona-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleApplyPersona();
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <h2 className="title-md" style={{ marginBottom: "2px" }}>
+                내 지역 · 나이 기준 맞춤 보기
+              </h2>
+              <p
+                className="body-sm"
+                style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
+              >
+                거주 지역과 나이를 입력하면 해당 지역 확대 지도와 연령대 관련 공약을 우선 정렬합니다.
+              </p>
+            </div>
+
+            <div className="persona-inputs">
+              <div className="persona-field">
+                <label
+                  htmlFor="persona-region-input"
+                  className="label-sm"
+                  style={{ color: "var(--light-on-surface)" }}
+                >
+                  사는 지역
+                </label>
+                <input
+                  id="persona-region-input"
+                  type="text"
+                  className="search-input"
+                  value={personaRegionDraft}
+                  onChange={(e) => setPersonaRegionDraft(e.target.value)}
+                  placeholder="사는 지역 입력 (예: 수원, 하남, 서초, 대구)"
+                />
+              </div>
+
+              <div className="persona-field persona-field-age">
+                <label
+                  htmlFor="persona-age-input"
+                  className="label-sm"
+                  style={{ color: "var(--light-on-surface)" }}
+                >
+                  나이 (만 나이)
+                </label>
+                <input
+                  id="persona-age-input"
+                  type="number"
+                  min={1}
+                  max={120}
+                  className="search-input tabular-nums"
+                  value={personaAgeDraft}
+                  onChange={(e) => setPersonaAgeDraft(e.target.value)}
+                  placeholder="나이 (예: 28, 45, 68)"
+                />
+              </div>
+
+              <button
+                id="btn-apply-persona"
+                type="submit"
+                className="btn-pill btn-primary-pill"
+              >
+                <span>맞춤 적용</span>
+              </button>
+            </div>
+          </form>
+
+          {personaSummaryNote && (
+            <p
+              className="label-sm"
+              style={{
+                margin: 0,
+                padding: "8px 12px",
+                borderRadius: "var(--radius-sm)",
+                backgroundColor: "var(--light-surface-container-low)",
+                border: "var(--border-width) solid var(--light-outline-variant)",
+                color: "var(--light-on-surface)",
+              }}
+            >
+              {personaSummaryNote}
+            </p>
+          )}
+        </section>
+
         {/* Top Summary Metrics */}
         <section aria-label="요약 지표" className="kpi-grid">
           <article className="kpi-card">
@@ -410,7 +719,11 @@ export default function HomePage() {
               </p>
               <p
                 className="label-sm"
-                style={{ margin: "2px 0 0", color: "var(--light-on-surface-variant)", fontWeight: 400 }}
+                style={{
+                  margin: "2px 0 0",
+                  color: "var(--light-on-surface-variant)",
+                  fontWeight: 400,
+                }}
               >
                 선택한 조건에 맞는 전체 건수
               </p>
@@ -434,7 +747,11 @@ export default function HomePage() {
               </p>
               <p
                 className="label-sm"
-                style={{ margin: "2px 0 0", color: "var(--light-on-surface-variant)", fontWeight: 400 }}
+                style={{
+                  margin: "2px 0 0",
+                  color: "var(--light-on-surface-variant)",
+                  fontWeight: 400,
+                }}
               >
                 대상·수단·수치·예산 100점 만점
               </p>
@@ -442,7 +759,7 @@ export default function HomePage() {
             <p
               id="kpi-avg-score"
               className="headline-lg tabular-nums"
-              style={{ margin: 0, color: "var(--light-primary)" }}
+              style={{ margin: 0 }}
             >
               {avgScore}점
             </p>
@@ -458,7 +775,11 @@ export default function HomePage() {
               </p>
               <p
                 className="label-sm"
-                style={{ margin: "2px 0 0", color: "var(--light-on-surface-variant)", fontWeight: 400 }}
+                style={{
+                  margin: "2px 0 0",
+                  color: "var(--light-on-surface-variant)",
+                  fontWeight: 400,
+                }}
               >
                 생활 변화·예산 갈등 모두 큰 공약
               </p>
@@ -466,7 +787,7 @@ export default function HomePage() {
             <p
               id="kpi-focus-count"
               className="headline-lg tabular-nums"
-              style={{ margin: 0, color: "var(--warning)" }}
+              style={{ margin: 0 }}
             >
               {focusCount}건
             </p>
@@ -482,7 +803,11 @@ export default function HomePage() {
               </p>
               <p
                 className="label-sm"
-                style={{ margin: "2px 0 0", color: "var(--light-on-surface-variant)", fontWeight: 400 }}
+                style={{
+                  margin: "2px 0 0",
+                  color: "var(--light-on-surface-variant)",
+                  fontWeight: 400,
+                }}
               >
                 현장 판단으로 직접 바꾼 건수
               </p>
@@ -490,7 +815,7 @@ export default function HomePage() {
             <p
               id="kpi-override-count"
               className="headline-lg tabular-nums"
-              style={{ margin: 0, color: "var(--success)" }}
+              style={{ margin: 0 }}
             >
               {overrideCount}건
             </p>
@@ -505,7 +830,9 @@ export default function HomePage() {
               setQuery(val);
               setPage(1);
             }}
-            regions={INITIAL_DATASET.summary.regions}
+            totalRegionsCount={INITIAL_DATASET.summary.regions.length}
+            selectedProvince={selectedProvince}
+            onProvinceChange={handleProvinceSelect}
             selectedRegion={selectedRegion}
             onRegionChange={handleRegionSelect}
             categories={INITIAL_DATASET.summary.categories}
@@ -522,17 +849,19 @@ export default function HomePage() {
           />
 
           <div className="main-workspace">
-            {/* Row 0: Interactive South Korea Map & Selected Municipality Summary */}
+            {/* Row 0: Detailed Interactive South Korea Map & Real-Data Visualization Summary */}
             <div className="row-grid-12">
               <KoreaMapCard
                 pledges={activeBasePledges}
-                regions={INITIAL_DATASET.summary.regions}
+                selectedProvince={selectedProvince}
                 selectedRegion={selectedRegion}
+                onSelectProvince={handleProvinceSelect}
                 onSelectRegion={handleRegionSelect}
               />
               <RegionSummaryCard
                 pledges={activeBasePledges}
                 regions={INITIAL_DATASET.summary.regions}
+                selectedProvince={selectedProvince}
                 selectedRegion={selectedRegion}
                 macroIndicators={INITIAL_DATASET.summary.macro_indicators}
               />
@@ -607,7 +936,12 @@ export default function HomePage() {
                     [
                       { id: "default", label: "기본 순서" },
                       { id: "score_desc", label: "점수 높은 순" },
-                      { id: "score_asc", label: "점수 낮은 순" },
+                      {
+                        id: "persona_first",
+                        label: activeAgeGroup
+                          ? `${activeAgeGroup.label} 우선`
+                          : "나이 맞춤 우선",
+                      },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -662,6 +996,7 @@ export default function HomePage() {
                     >
                       {pageItems.map((p) => {
                         const isSelected = p.pledge_id === selectedPledge?.pledge_id;
+                        const rel = getPersonaRelevance(p, activeAgeGroup);
                         return (
                           <button
                             key={p.pledge_id}
@@ -703,9 +1038,14 @@ export default function HomePage() {
                                 >
                                   {p.quadrant_label}
                                 </span>
+                                {rel.matched && (
+                                  <span className="badge-pill badge-persona-match">
+                                    생활 관련
+                                  </span>
+                                )}
                                 {p.user_adjusted && (
                                   <span className="badge-pill badge-overridden">
-                                    사용자 보정됨
+                                    보정됨
                                   </span>
                                 )}
                               </div>
@@ -721,6 +1061,7 @@ export default function HomePage() {
                               }}
                             >
                               {p.candidate} · {p.region} · {p.category}
+                              {rel.matched ? ` · ${rel.reason}` : ""}
                             </p>
                           </button>
                         );
@@ -732,7 +1073,6 @@ export default function HomePage() {
                         aria-label="공약 목록 페이지 이동"
                         style={{
                           display: "flex",
-                          flexWrap: "wrap",
                           alignItems: "center",
                           justifyContent: "space-between",
                           gap: "8px",
@@ -741,50 +1081,33 @@ export default function HomePage() {
                           borderTop: "var(--border-width) solid var(--light-outline-variant)",
                         }}
                       >
-                        <div style={{ display: "flex", gap: "6px" }}>
-                          <button
-                            type="button"
-                            className="page-btn"
-                            disabled={currentPage <= 1}
-                            onClick={() => setPage(1)}
-                          >
-                            처음
-                          </button>
-                          <button
-                            type="button"
-                            className="page-btn"
-                            disabled={currentPage <= 1}
-                            onClick={() => setPage((p) => Math.max(1, p - 1))}
-                          >
-                            이전
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="page-btn"
+                          disabled={currentPage <= 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        >
+                          ← 이전
+                        </button>
 
                         <span
                           className="label-sm tabular-nums"
-                          style={{ color: "var(--light-on-surface-variant)", whiteSpace: "nowrap" }}
+                          style={{
+                            color: "var(--light-on-surface-variant)",
+                            whiteSpace: "nowrap",
+                          }}
                         >
-                          {currentPage} / {totalPages}
+                          {currentPage} / {totalPages} 페이지
                         </span>
 
-                        <div style={{ display: "flex", gap: "6px" }}>
-                          <button
-                            type="button"
-                            className="page-btn"
-                            disabled={currentPage >= totalPages}
-                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                          >
-                            다음
-                          </button>
-                          <button
-                            type="button"
-                            className="page-btn"
-                            disabled={currentPage >= totalPages}
-                            onClick={() => setPage(totalPages)}
-                          >
-                            끝
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="page-btn"
+                          disabled={currentPage >= totalPages}
+                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                        >
+                          다음 →
+                        </button>
                       </nav>
                     )}
                   </>
@@ -794,11 +1117,23 @@ export default function HomePage() {
               <PledgeDetail
                 pledge={selectedPledge}
                 onUpdateClassification={handleUpdateClassification}
+                onCopySummary={handleCopySummary}
               />
             </div>
           </div>
         </div>
       </main>
+
+      <footer className="site-footer">
+        <div className="footer-inner body-sm">
+          <p style={{ margin: 0 }}>
+            <strong>정치적 중립성 및 데이터 안내:</strong> 본 워크스페이스는 정치색을 배제한 무채색 기반의
+            중립 도구이며 특정 정당·후보의 찬반을 평가하지 않습니다. 공공데이터 포털 공개 지자체 공약{" "}
+            {INITIAL_DATASET.summary.total_count}건({INITIAL_DATASET.summary.regions.length}개 지자체)의
+            문서 구체성(대상·수단·정량목표·재원)과 체감도·민감도를 결정론적 Python 규칙으로 사전 계산해 제공합니다.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

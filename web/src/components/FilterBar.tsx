@@ -1,12 +1,19 @@
 "use client";
 
+import {
+  PROVINCE_BY_ID,
+  PROVINCE_LIST,
+  type ProvinceId,
+} from "@/data/koreaGeography";
 import type { QuadrantCode } from "@/types/pledge";
 import { CheckIcon, SearchIcon } from "@/components/Icons";
 
 interface FilterBarProps {
   query: string;
   onQueryChange: (val: string) => void;
-  regions: string[];
+  totalRegionsCount: number;
+  selectedProvince: ProvinceId;
+  onProvinceChange: (val: ProvinceId) => void;
   selectedRegion: string;
   onRegionChange: (val: string) => void;
   categories: string[];
@@ -27,7 +34,9 @@ const QUADRANT_FILTERS: Array<{ code: QuadrantCode | "ALL"; label: string }> = [
 export function FilterBar({
   query,
   onQueryChange,
-  regions,
+  totalRegionsCount,
+  selectedProvince,
+  onProvinceChange,
   selectedRegion,
   onRegionChange,
   categories,
@@ -36,6 +45,9 @@ export function FilterBar({
   selectedQuadrant,
   onQuadrantChange,
 }: FilterBarProps) {
+  const activeProvinceMeta =
+    selectedProvince !== "ALL" ? PROVINCE_BY_ID[selectedProvince] : null;
+
   return (
     <aside className="filter-rail" aria-label="공약 찾기 및 필터">
       <div>
@@ -46,7 +58,7 @@ export function FilterBar({
           className="body-sm"
           style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
         >
-          분야나 지역 버튼을 누르면 오른쪽 표와 공약 목록이 바로 바뀝니다.
+          분야나 권역 버튼을 누르면 지도·표·공약 목록이 바로 바뀝니다.
         </p>
       </div>
 
@@ -125,44 +137,104 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Region Filter Buttons (2-column grid for clean 8-municipality alignment) */}
+      {/* Province / Zone -> Sub-District Hierarchy Filter Buttons */}
       <div>
         <h3
           className="label-md"
           style={{ margin: "0 0 8px", color: "var(--light-on-surface)" }}
         >
-          지역 선택
+          권역 · 지역 선택
         </h3>
         <div className="chip-grid-2">
           <button
             type="button"
-            aria-pressed={selectedRegion === "ALL"}
-            onClick={() => onRegionChange("ALL")}
+            aria-pressed={selectedProvince === "ALL"}
+            onClick={() => onProvinceChange("ALL")}
             className={`chip-btn chip-span-full ${
-              selectedRegion === "ALL" ? "chip-btn-selected" : "chip-btn-idle"
+              selectedProvince === "ALL" ? "chip-btn-selected" : "chip-btn-idle"
             }`}
           >
-            {selectedRegion === "ALL" && <CheckIcon size={15} />}
-            <span>전체 지자체 ({regions.length}곳)</span>
+            {selectedProvince === "ALL" && <CheckIcon size={15} />}
+            <span>전국 전체 ({totalRegionsCount}곳)</span>
           </button>
-          {regions.map((region) => {
-            const isActive = selectedRegion === region;
+
+          {PROVINCE_LIST.map((prov) => {
+            const isActive = selectedProvince === prov.id;
             return (
               <button
-                key={region}
+                key={prov.id}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => onRegionChange(region)}
+                onClick={() => onProvinceChange(prov.id)}
                 className={`chip-btn ${
                   isActive ? "chip-btn-selected" : "chip-btn-idle"
                 }`}
               >
                 {isActive && <CheckIcon size={15} />}
-                <span>{region}</span>
+                <span>{prov.shortName}</span>
               </button>
             );
           })}
         </div>
+
+        {/* Sub-district chips revealed cleanly when a province is selected */}
+        {activeProvinceMeta && (
+          <div
+            style={{
+              marginTop: "10px",
+              padding: "10px",
+              borderRadius: "var(--radius-md)",
+              backgroundColor: "var(--light-surface-container-low)",
+              border: "var(--border-width) solid var(--light-outline-variant)",
+            }}
+          >
+            <p
+              className="label-sm"
+              style={{
+                margin: "0 0 8px",
+                color: "var(--light-on-surface-variant)",
+              }}
+            >
+              {activeProvinceMeta.name} 세부 자치구
+            </p>
+            <div className="chip-group">
+              {activeProvinceMeta.subDistricts.length > 1 && (
+                <button
+                  type="button"
+                  aria-pressed={selectedRegion === "ALL"}
+                  onClick={() => onRegionChange("ALL")}
+                  className={`chip-btn ${
+                    selectedRegion === "ALL"
+                      ? "chip-btn-selected"
+                      : "chip-btn-idle"
+                  }`}
+                >
+                  {selectedRegion === "ALL" && <CheckIcon size={15} />}
+                  <span>{activeProvinceMeta.shortName} 전체</span>
+                </button>
+              )}
+              {activeProvinceMeta.subDistricts.map((sub) => {
+                const isSubActive = selectedRegion === sub.region;
+                return (
+                  <button
+                    key={sub.region}
+                    type="button"
+                    aria-pressed={isSubActive}
+                    onClick={() =>
+                      onRegionChange(isSubActive ? "ALL" : sub.region)
+                    }
+                    className={`chip-btn ${
+                      isSubActive ? "chip-btn-selected" : "chip-btn-idle"
+                    }`}
+                  >
+                    {isSubActive && <CheckIcon size={15} />}
+                    <span>{sub.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Quadrant Filter Buttons */}

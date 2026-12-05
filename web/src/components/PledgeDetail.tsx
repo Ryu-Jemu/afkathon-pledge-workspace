@@ -12,6 +12,7 @@ interface PledgeDetailProps {
     nextSensitivity: Level,
     note: string
   ) => void;
+  onCopySummary: (pledge: PledgeItem) => void;
 }
 
 const LEVELS: Level[] = ["상", "중", "하"];
@@ -23,16 +24,22 @@ export function getQuadrantBadgeClass(quadrant: QuadrantCode): string {
   return "badge-q4";
 }
 
-export function PledgeDetail({ pledge, onUpdateClassification }: PledgeDetailProps) {
+export function PledgeDetail({
+  pledge,
+  onUpdateClassification,
+  onCopySummary,
+}: PledgeDetailProps) {
   const [editing, setEditing] = useState(false);
   const [note, setNote] = useState("");
   const [noteSaved, setNoteSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (pledge) {
       setNote(pledge.adjustment_note ?? "");
       setEditing(false);
       setNoteSaved(false);
+      setCopied(false);
     }
   }, [pledge?.pledge_id]);
 
@@ -119,30 +126,52 @@ export function PledgeDetail({ pledge, onUpdateClassification }: PledgeDetailPro
             className="body-sm"
             style={{ margin: "6px 0 0", color: "var(--light-on-surface-variant)" }}
           >
-            {pledge.candidate} ({pledge.party}) · {pledge.region} · {pledge.category} 분야{pledge.department !== "미지정" ? ` · 담당: ${pledge.department}` : ""} · {pledge.status}
+            {pledge.candidate} ({pledge.party}) · {pledge.region} · {pledge.category} 분야
+            {pledge.department !== "미지정" ? ` · 담당: ${pledge.department}` : ""} ·{" "}
+            {pledge.status}
           </p>
         </div>
 
         <div
-          className="sub-box"
           style={{
-            padding: "10px 18px",
-            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            gap: "8px",
             flexShrink: 0,
           }}
         >
-          <p
-            className="label-sm"
-            style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
+          <div
+            className="sub-box"
+            style={{
+              padding: "10px 18px",
+              textAlign: "center",
+            }}
           >
-            공약 꼼꼼함 총점
-          </p>
-          <p
-            className="headline-lg tabular-nums"
-            style={{ margin: "2px 0 0", color: "var(--light-primary)" }}
+            <p
+              className="label-sm"
+              style={{ margin: 0, color: "var(--light-on-surface-variant)" }}
+            >
+              공약 꼼꼼함 총점
+            </p>
+            <p
+              className="headline-lg tabular-nums"
+              style={{ margin: "2px 0 0", color: "var(--light-primary)" }}
+            >
+              {pledge.scores.total} / 100
+            </p>
+          </div>
+          <button
+            id="btn-copy-summary"
+            type="button"
+            onClick={() => {
+              onCopySummary(pledge);
+              setCopied(true);
+            }}
+            className="btn-compact-pill btn-compact-idle"
           >
-            {pledge.scores.total} / 100
-          </p>
+            {copied ? "요약 복사됨" : "비교 요약 복사"}
+          </button>
         </div>
       </header>
 
@@ -381,7 +410,11 @@ export function PledgeDetail({ pledge, onUpdateClassification }: PledgeDetailPro
             </div>
 
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+              <label htmlFor="override-note-input" className="visually-hidden">
+                분류 수정 사유
+              </label>
               <input
+                id="override-note-input"
                 type="text"
                 className="search-input"
                 style={{ minHeight: "48px", flex: "1 1 220px" }}
@@ -391,7 +424,6 @@ export function PledgeDetail({ pledge, onUpdateClassification }: PledgeDetailPro
                   setNoteSaved(false);
                 }}
                 placeholder="분류 수정 사유를 입력하세요 (예: 지역 이해관계 조정 필요)"
-                aria-label="분류 수정 사유"
               />
               <button
                 type="button"

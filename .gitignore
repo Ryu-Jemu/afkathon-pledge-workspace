@@ -8,3 +8,6 @@ __pycache__/
 
 # Raw data
 *.csv
+
+*.tsbuildinfo
+.vercel

@@ -82,10 +82,10 @@ export function CandidateChart({ pledges }: CandidateChartProps) {
               {stats.map((row, idx) => {
                 const y = 16 + idx * rowHeight;
                 const segments = [
-                  { val: row.avgSpec, color: "var(--light-primary)", label: "대상·지역" },
-                  { val: row.avgExec, color: "var(--light-secondary)", label: "실행수단" },
-                  { val: row.avgQuant, color: "var(--info)", label: "정량목표" },
-                  { val: row.avgGov, color: "var(--accent)", label: "재원·주체" },
+                  { val: row.avgSpec, color: "var(--chart-bar-1)", label: "대상·지역" },
+                  { val: row.avgExec, color: "var(--chart-bar-2)", label: "실행수단" },
+                  { val: row.avgQuant, color: "var(--chart-bar-3)", label: "정량목표" },
+                  { val: row.avgGov, color: "var(--chart-bar-4)", label: "재원·주체" },
                 ];
                 let curX = 12;
 
@@ -107,7 +107,7 @@ export function CandidateChart({ pledges }: CandidateChartProps) {
                       y={y + 23}
                       width={barMaxW}
                       height="20"
-                      rx="6"
+                      rx="4"
                       fill="var(--light-surface-container-highest)"
                     />
 
@@ -120,7 +120,7 @@ export function CandidateChart({ pledges }: CandidateChartProps) {
                           key={seg.label}
                           x={x}
                           y={y + 23}
-                          width={w}
+                          width={Math.max(0, w - 0.8)}
                           height="20"
                           fill={seg.color}
                         >
@@ -156,10 +156,10 @@ export function CandidateChart({ pledges }: CandidateChartProps) {
         }}
       >
         {[
-          { label: "대상·지역(25)", color: "var(--light-primary)" },
-          { label: "실행수단(25)", color: "var(--light-secondary)" },
-          { label: "정량목표(25)", color: "var(--info)" },
-          { label: "재원·주체(25)", color: "var(--accent)" },
+          { label: "대상·지역(25)", color: "var(--chart-bar-1)" },
+          { label: "실행수단(25)", color: "var(--chart-bar-2)" },
+          { label: "정량목표(25)", color: "var(--chart-bar-3)" },
+          { label: "재원·주체(25)", color: "var(--chart-bar-4)" },
         ].map((item) => (
           <span
             key={item.label}
@@ -175,8 +175,9 @@ export function CandidateChart({ pledges }: CandidateChartProps) {
               style={{
                 width: "12px",
                 height: "12px",
-                borderRadius: "3px",
+                borderRadius: "2px",
                 backgroundColor: item.color,
+                border: "1px solid var(--light-outline-variant)",
                 display: "inline-block",
               }}
             />

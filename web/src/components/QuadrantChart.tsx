@@ -10,10 +10,10 @@ interface QuadrantChartProps {
 }
 
 const QUADRANT_FILL: Record<QuadrantCode, string> = {
-  Q1: "var(--warning)",
-  Q2: "var(--info)",
-  Q3: "var(--light-tertiary)",
-  Q4: "var(--light-on-surface-variant)",
+  Q1: "var(--chart-bar-1)",
+  Q2: "var(--chart-bar-2)",
+  Q3: "var(--chart-bar-3)",
+  Q4: "var(--chart-bar-4)",
 };
 
 function hashString(str: string): number {
@@ -24,10 +24,6 @@ function hashString(str: string): number {
   return Math.abs(h);
 }
 
-/**
- * Maps impact.score (X: 0..100) and sensitivity.score (Y: 0..100) into the 2x2 SVG space (600x360),
- * reserving clean label bands at y=20..44 (top) and y=282..308 (bottom) so labels never overlap points.
- */
 function getPointCoords(item: PledgeItem): { x: number; y: number } {
   const imp = item.impact.score;
   const sens = item.sensitivity.score;
@@ -36,9 +32,7 @@ function getPointCoords(item: PledgeItem): { x: number; y: number } {
   const jitterY = (((hash >> 5) % 19) - 9) * 1.1;
 
   let rawX =
-    imp >= 60
-      ? 312 + ((imp - 60) / 40) * 268
-      : 44 + (imp / 60) * 268;
+    imp >= 60 ? 312 + ((imp - 60) / 40) * 268 : 44 + (imp / 60) * 268;
   rawX += jitterX;
 
   const x =
@@ -47,9 +41,7 @@ function getPointCoords(item: PledgeItem): { x: number; y: number } {
       : Math.max(58, Math.min(300, rawX));
 
   let rawY =
-    sens >= 60
-      ? 164 - ((sens - 60) / 40) * 116
-      : 280 - (sens / 60) * 116;
+    sens >= 60 ? 164 - ((sens - 60) / 40) * 116 : 280 - (sens / 60) * 116;
   rawY += jitterY;
 
   const y =
@@ -109,7 +101,7 @@ export function QuadrantChart({
             role="img"
             aria-label="생활 체감도와 갈등 민감도 기준 공약 4분면 분포 차트"
           >
-            {/* Background Quadrants */}
+            {/* Background Quadrants in Neutral Grayscale */}
             <rect
               x="44"
               y="18"
@@ -147,7 +139,7 @@ export function QuadrantChart({
               strokeWidth="1"
             />
 
-            {/* Quadrant Labels positioned safely in header/footer bands */}
+            {/* Quadrant Labels */}
             <text
               x="56"
               y="38"
@@ -250,7 +242,7 @@ export function QuadrantChart({
                     cy={y}
                     r={pledges.length > 80 ? 4.4 : 7.2}
                     fill={QUADRANT_FILL[p.quadrant]}
-                    fillOpacity={pledges.length > 80 ? 0.45 : 0.78}
+                    fillOpacity={pledges.length > 80 ? 0.5 : 0.8}
                     stroke="#FFFFFF"
                     strokeWidth={1}
                     style={{ cursor: "pointer" }}
@@ -261,7 +253,7 @@ export function QuadrantChart({
                 );
               })}
 
-            {/* Current page items highlighted for clear comparison */}
+            {/* Current page items highlighted */}
             {highlightedIds &&
               pledges
                 .filter(
@@ -277,7 +269,7 @@ export function QuadrantChart({
                       cy={y}
                       r={6.8}
                       fill={QUADRANT_FILL[p.quadrant]}
-                      fillOpacity={0.95}
+                      fillOpacity={0.96}
                       stroke="#FFFFFF"
                       strokeWidth={1.8}
                       style={{ cursor: "pointer" }}
@@ -289,60 +281,60 @@ export function QuadrantChart({
                 })}
 
             {/* Selected Data Point Highlight */}
-            {selected && (() => {
-              const { x, y } = getPointCoords(selected);
-              const labelY = y < 86 ? y + 26 : y - 18;
-              const clampedLabelX = Math.max(120, Math.min(495, x));
-              return (
-                <g
-                  style={{ cursor: "pointer" }}
-                  onClick={() => onSelectPledge(selected.pledge_id)}
-                >
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r="15"
-                    fill="none"
-                    stroke="var(--light-primary)"
-                    strokeWidth="3"
-                  />
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r="9"
-                    fill={QUADRANT_FILL[selected.quadrant]}
-                    stroke="#FFFFFF"
-                    strokeWidth="2.2"
-                  />
-                  <rect
-                    x={clampedLabelX - 90}
-                    y={labelY - 13}
-                    width="180"
-                    height="20"
-                    rx="10"
-                    fill="var(--light-surface-container-lowest)"
-                    stroke="var(--light-primary)"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x={clampedLabelX}
-                    y={labelY + 1}
-                    textAnchor="middle"
-                    fill="var(--light-on-surface)"
-                    fontSize="11.5"
-                    fontWeight="700"
-                    fontFamily="IBM Plex Sans KR, sans-serif"
+            {selected &&
+              (() => {
+                const { x, y } = getPointCoords(selected);
+                const labelY = y < 86 ? y + 26 : y - 18;
+                const clampedLabelX = Math.max(120, Math.min(495, x));
+                return (
+                  <g
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onSelectPledge(selected.pledge_id)}
                   >
-                    {selected.pledge_id} ({selected.region})
-                  </text>
-                </g>
-              );
-            })()}
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="15"
+                      fill="none"
+                      stroke="var(--light-primary)"
+                      strokeWidth="3"
+                    />
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="9"
+                      fill="var(--light-primary)"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.2"
+                    />
+                    <rect
+                      x={clampedLabelX - 90}
+                      y={labelY - 13}
+                      width="180"
+                      height="20"
+                      rx="10"
+                      fill="var(--light-surface-container-lowest)"
+                      stroke="var(--light-primary)"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={clampedLabelX}
+                      y={labelY + 1}
+                      textAnchor="middle"
+                      fill="var(--light-on-surface)"
+                      fontSize="11.5"
+                      fontWeight="700"
+                      fontFamily="IBM Plex Sans KR, sans-serif"
+                    >
+                      {selected.pledge_id} ({selected.region})
+                    </text>
+                  </g>
+                );
+              })()}
           </svg>
         </div>
       </div>
 
-      {/* Textual summary for screen readers & high-readability scanning */}
       <div
         style={{
           marginTop: "12px",
