@@ -759,7 +759,7 @@ export default function HomePage() {
             <p
               id="kpi-avg-score"
               className="headline-lg tabular-nums"
-              style={{ margin: 0 }}
+              style={{ margin: 0, color: "var(--light-primary)" }}
             >
               {avgScore}점
             </p>
@@ -787,7 +787,7 @@ export default function HomePage() {
             <p
               id="kpi-focus-count"
               className="headline-lg tabular-nums"
-              style={{ margin: 0 }}
+              style={{ margin: 0, color: "var(--warning)" }}
             >
               {focusCount}건
             </p>
@@ -815,7 +815,7 @@ export default function HomePage() {
             <p
               id="kpi-override-count"
               className="headline-lg tabular-nums"
-              style={{ margin: 0 }}
+              style={{ margin: 0, color: "var(--success)" }}
             >
               {overrideCount}건
             </p>
@@ -1127,8 +1127,8 @@ export default function HomePage() {
       <footer className="site-footer">
         <div className="footer-inner body-sm">
           <p style={{ margin: 0 }}>
-            <strong>정치적 중립성 및 데이터 안내:</strong> 본 워크스페이스는 정치색을 배제한 무채색 기반의
-            중립 도구이며 특정 정당·후보의 찬반을 평가하지 않습니다. 공공데이터 포털 공개 지자체 공약{" "}
+            <strong>정치적 중립성 및 데이터 안내:</strong> 본 워크스페이스는 특정 정당을 연상시키는 색채를 피한
+            전 연령 친화 중립 팔레트(청록·황토·슬레이트·세이지)를 적용했으며 정당·후보의 찬반을 평가하지 않습니다. 공공데이터 포털 공개 지자체 공약{" "}
             {INITIAL_DATASET.summary.total_count}건({INITIAL_DATASET.summary.regions.length}개 지자체)의
             문서 구체성(대상·수단·정량목표·재원)과 체감도·민감도를 결정론적 Python 규칙으로 사전 계산해 제공합니다.
           </p>

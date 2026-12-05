@@ -1,66 +1,66 @@
 :root {
-  /* Strictly Non-Partisan Editorial Monochrome & Neutral Graphite Palette */
-  --accent: #3f3f46;
-  --success: #27272a;
-  --success-container: #e4e4e7;
-  --on-success-container: #18181b;
-  --warning: #18181b;
-  --warning-container: #e4e4e7;
-  --on-warning-container: #18181b;
-  --info: #52525b;
-  --info-container: #f4f4f5;
-  --on-info-container: #27272a;
+  /* Non-Partisan Civic Palette for All-Age Readability (Teal / Ochre / Plum-Slate / Sage) */
+  --accent: #c27803;
+  --success: #2f6f4e;
+  --success-container: #e3f3ea;
+  --on-success-container: #1b4332;
+  --warning: #b45309;
+  --warning-container: #fef3c7;
+  --on-warning-container: #78350f;
+  --info: #0f766e;
+  --info-container: #ccfbf1;
+  --on-info-container: #134e4a;
 
-  --light-primary: #18181b;
+  --light-primary: #0f5c58;
   --light-on-primary: #ffffff;
-  --light-primary-container: #27272a;
-  --light-on-primary-container: #f4f4f5;
-  --light-secondary: #52525b;
+  --light-primary-container: #0b4643;
+  --light-on-primary-container: #e6f4f1;
+  --light-secondary: #5b4b8a;
   --light-on-secondary: #ffffff;
-  --light-secondary-container: #e4e4e7;
-  --light-on-secondary-container: #18181b;
-  --light-tertiary: #71717a;
-  --light-tertiary-container: #f4f4f5;
-  --light-on-tertiary-container: #27272a;
+  --light-secondary-container: #ede9fe;
+  --light-on-secondary-container: #3b2e66;
+  --light-tertiary: #854d0e;
+  --light-tertiary-container: #fef3c7;
+  --light-on-tertiary-container: #713f12;
 
-  --light-surface: #fafafa;
-  --light-surface-dim: #e4e4e7;
+  --light-surface: #faf8f4;
+  --light-surface-dim: #e5e0d6;
   --light-surface-bright: #ffffff;
   --light-surface-container-lowest: #ffffff;
-  --light-surface-container-low: #f4f4f5;
-  --light-surface-container: #ececee;
-  --light-surface-container-high: #e4e4e7;
-  --light-surface-container-highest: #d4d4d8;
-  --light-on-surface: #111113;
-  --light-surface-variant: #e4e4e7;
-  --light-on-surface-variant: #52525b;
-  --light-outline: #71717a;
-  --light-outline-variant: #d4d4d8;
+  --light-surface-container-low: #f4f1ea;
+  --light-surface-container: #ece8df;
+  --light-surface-container-high: #e5e0d6;
+  --light-surface-container-highest: #d9d3c7;
+  --light-on-surface: #1c1b18;
+  --light-surface-variant: #e3f1ee;
+  --light-on-surface-variant: #4a4843;
+  --light-outline: #767268;
+  --light-outline-variant: #d2ccc0;
 
-  /* 4-Quadrant Neutral Luminance Hierarchy (Zero Political Party Hue) */
-  --quad-q1-bg: #e4e4e7;
-  --quad-q1-fg: #111113;
-  --quad-q2-bg: #f4f4f5;
-  --quad-q2-fg: #27272a;
-  --quad-q3-bg: #f8f8f9;
-  --quad-q3-fg: #3f3f46;
-  --quad-q4-bg: #ffffff;
-  --quad-q4-fg: #52525b;
+  /* 4-Quadrant Friendly Civic Tints (Distinct & Non-Partisan) */
+  --quad-q1-bg: #fef3c7;
+  --quad-q1-fg: #78350f;
+  --quad-q2-bg: #daf5ef;
+  --quad-q2-fg: #134e4a;
+  --quad-q3-bg: #ede9fe;
+  --quad-q3-fg: #3b2e66;
+  --quad-q4-bg: #f5f3ee;
+  --quad-q4-fg: #4a4843;
 
-  /* Neutral Chart Bar Stops (4 Distinct Grayscale Levels) */
-  --chart-bar-1: #18181b;
-  --chart-bar-2: #52525b;
-  --chart-bar-3: #8a8a94;
-  --chart-bar-4: #c4c4cc;
+  /* 4-Segment Accessible Data Chart Palette */
+  --chart-bar-1: #0f5c58;
+  --chart-bar-2: #5b4b8a;
+  --chart-bar-3: #c27803;
+  --chart-bar-4: #4d7c5d;
 
-  /* Cartographic Neutral Palette */
-  --map-sea-bg: #fafafa;
-  --map-grid: #e4e4e7;
-  --map-sea-label: #a1a1aa;
-  --map-idle-fill: #f4f4f5;
-  --map-idle-stroke: #d4d4d8;
-  --map-active-fill: #dcdce0;
-  --map-river: #a1a1aa;
+  /* Cartographic Friendly Civic Map Palette */
+  --map-sea-bg: #f3f7f6;
+  --map-grid: #dde6e4;
+  --map-sea-label: #8ea6a2;
+  --map-idle-fill: #efece5;
+  --map-idle-stroke: #c7c1b4;
+  --map-active-fill: #cde8e2;
+  --map-river: #7ab8b4;
 
   --radius-sm: 6px;
   --radius-default: 10px;
@@ -122,49 +122,49 @@ html[data-text-scale="large"] {
 html[data-contrast="high"] {
   --light-surface: #ffffff;
   --light-surface-container-lowest: #ffffff;
-  --light-surface-container-low: #f4f4f5;
-  --light-surface-container: #e4e4e7;
-  --light-surface-container-high: #d4d4d8;
-  --light-surface-container-highest: #a1a1aa;
-  --light-surface-variant: #d4d4d8;
+  --light-surface-container-low: #f4f4f6;
+  --light-surface-container: #e8e8ec;
+  --light-surface-container-high: #dadce2;
+  --light-surface-container-highest: #c5c8d0;
+  --light-surface-variant: #c7e6df;
   --light-on-surface: #000000;
-  --light-on-surface-variant: #18181b;
-  --light-primary: #000000;
-  --light-primary-container: #18181b;
-  --light-secondary: #27272a;
-  --accent: #000000;
-  --warning: #000000;
-  --warning-container: #d4d4d8;
-  --on-warning-container: #000000;
-  --success: #000000;
-  --success-container: #d4d4d8;
-  --on-success-container: #000000;
-  --info: #18181b;
-  --info-container: #e4e4e7;
-  --on-info-container: #000000;
-  --light-tertiary-container: #e4e4e7;
-  --light-on-tertiary-container: #000000;
-  --light-outline: #18181b;
-  --light-outline-variant: #27272a;
-  --quad-q1-bg: #d4d4d8;
-  --quad-q1-fg: #000000;
-  --quad-q2-bg: #e4e4e7;
-  --quad-q2-fg: #000000;
-  --quad-q3-bg: #f4f4f5;
-  --quad-q3-fg: #000000;
+  --light-on-surface-variant: #1a1a1a;
+  --light-primary: #073b38;
+  --light-primary-container: #0f5c58;
+  --light-secondary: #3b2e66;
+  --accent: #7c2d12;
+  --warning: #7c2d12;
+  --warning-container: #fde68a;
+  --on-warning-container: #451a03;
+  --success: #14532d;
+  --success-container: #bbf7d0;
+  --on-success-container: #052e16;
+  --info: #115e59;
+  --info-container: #99f6e4;
+  --on-info-container: #042f2e;
+  --light-tertiary-container: #fde68a;
+  --light-on-tertiary-container: #451a03;
+  --light-outline: #262626;
+  --light-outline-variant: #3f3f46;
+  --quad-q1-bg: #fde68a;
+  --quad-q1-fg: #451a03;
+  --quad-q2-bg: #99f6e4;
+  --quad-q2-fg: #042f2e;
+  --quad-q3-bg: #ddd6fe;
+  --quad-q3-fg: #2e1065;
   --quad-q4-bg: #ffffff;
-  --quad-q4-fg: #000000;
-  --chart-bar-1: #000000;
-  --chart-bar-2: #3f3f46;
-  --chart-bar-3: #71717a;
-  --chart-bar-4: #a1a1aa;
+  --quad-q4-fg: #1a1a1a;
+  --chart-bar-1: #073b38;
+  --chart-bar-2: #3b2e66;
+  --chart-bar-3: #92400e;
+  --chart-bar-4: #14532d;
   --map-sea-bg: #ffffff;
-  --map-grid: #d4d4d8;
-  --map-sea-label: #27272a;
-  --map-idle-fill: #f4f4f5;
-  --map-idle-stroke: #27272a;
-  --map-active-fill: #d4d4d8;
-  --map-river: #52525b;
+  --map-grid: #cbd5d3;
+  --map-sea-label: #1f2937;
+  --map-idle-fill: #f0f0f2;
+  --map-idle-stroke: #3f3f46;
+  --map-active-fill: #99e2d4;
+  --map-river: #0f5c58;
   --border-width: 2px;
   --focus-ring: 0 0 0 3px #ffffff, 0 0 0 6px #000000;
 }
@@ -903,7 +903,7 @@ summary:focus-visible {
   background-color: var(--light-surface-variant);
 }
 
-/* Badges — Pure Monochrome Distinction via Contrast & Border Style */
+/* Badges — Accessible Non-Partisan Civic Color Distinction */
 .badge-pill {
   display: inline-flex;
   align-items: center;
@@ -916,38 +916,38 @@ summary:focus-visible {
 }
 
 .badge-q1 {
-  background-color: var(--light-primary);
-  color: var(--light-on-primary);
-  border: 1px solid var(--light-primary);
+  background-color: var(--warning-container);
+  color: var(--on-warning-container);
+  border: 1px solid #eab308;
 }
 
 .badge-q2 {
-  background-color: var(--light-surface-container-high);
-  color: var(--light-on-surface);
-  border: 1px solid var(--light-outline);
+  background-color: var(--info-container);
+  color: var(--on-info-container);
+  border: 1px solid #5eead4;
 }
 
 .badge-q3 {
-  background-color: var(--light-surface-container-low);
-  color: var(--light-on-surface);
-  border: 1px dashed var(--light-outline);
+  background-color: var(--light-secondary-container);
+  color: var(--light-on-secondary-container);
+  border: 1px solid #c4b5fd;
 }
 
 .badge-q4 {
-  background-color: var(--light-surface-container-lowest);
-  color: var(--light-on-surface-variant);
+  background-color: var(--light-surface-container-high);
+  color: var(--light-on-surface);
   border: 1px solid var(--light-outline-variant);
 }
 
 .badge-overridden {
-  background-color: var(--light-surface-container-lowest);
-  color: var(--light-on-surface);
-  border: 1.5px solid var(--light-primary);
+  background-color: var(--success-container);
+  color: var(--on-success-container);
+  border: 1px solid #86efac;
 }
 
 .badge-persona-match {
-  background-color: var(--light-surface-container-low);
-  color: var(--light-on-surface);
+  background-color: var(--light-surface-variant);
+  color: var(--light-primary);
   border: 1px solid var(--light-primary);
 }
 
